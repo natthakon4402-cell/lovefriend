@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<!--
+  กติกาแต้มน้ำใจ
+  • ช่วยเพื่อนสำเร็จ  +10 แต้ม (ให้ผู้ช่วย เมื่อเจ้าของคำขอกด "ขอบคุณ ช่วยสำเร็จ")
+  • แลกรางวัล        หักตามราคาของรางวัล (แลกได้เมื่อแต้มพอเท่านั้น)
+  • ถูกรายงานและแอดมินยืนยัน  −500 แต้ม (ไม่ติดลบ, หักที่ผู้โพสต์)
+  • แสดงแต้มเป็นตัวเลขคั่นหลักพัน เช่น 1,250
+-->
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ส่งงานครู 2/15</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;800&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<style>
+:root{--ink:#1d1b3a;--violet:#7b5cff;--sky:#4cc9f0;--sun:#ffd166;--mint:#06d6a0;--rose:#ff6b8b;--card:#ffffffcc;--mute:#5c5b7d;--violet-d:#6b49f2;--coral:#ff8fab;--lime:#c6f58a;--aqua:#7cf5c9;--lav:#c9a7ff;--peach:#ffb27a;--sky2:#8ecbff;--sun2:#ffd97d}
+*{box-sizing:border-box;margin:0}
+body{font-family:Sarabun,system-ui,sans-serif;color:var(--ink);min-height:100vh;background:radial-gradient(60% 50% at 8% 4%,#c9a7ffaa,transparent 70%),radial-gradient(50% 45% at 96% 12%,#8ecbffaa,transparent 70%),radial-gradient(55% 50% at 82% 100%,#ffb27a88,transparent 70%),radial-gradient(45% 40% at 4% 96%,#7cf5c988,transparent 70%),linear-gradient(160deg,#efe9ff,#e1f6ff 55%,#fff2dc);background-attachment:fixed;overflow-x:hidden}
+h1,h2,h3,.btn,.tab{font-family:Prompt,Sarabun,sans-serif}
+/* 3) Light bloom + 9) parallax ผ่านตัวแปร --px/--py (ใช้ property translate แยกจาก transform ของ float) */
+.orb{will-change:transform;position:fixed;border-radius:50%;filter:blur(50px);opacity:.55;mix-blend-mode:multiply;z-index:-1;animation:float 9s ease-in-out infinite;background:radial-gradient(circle,var(--c) 0,var(--c) 40%,transparent 72%);translate:var(--px,0) var(--py,0);transition:translate .7s cubic-bezier(.2,.8,.2,1)}
+/* 4) Grain texture */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+main,nav{position:relative;z-index:1}
+@keyframes float{50%{transform:translateY(-30px) translateX(12px)}}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;position:sticky;top:0;z-index:20;background:#ffffffb8;backdrop-filter:blur(10px);box-shadow:0 6px 20px #7b5cff22}
+.lt{position:relative;display:inline-block;overflow:hidden;padding:0 2px;background:linear-gradient(100deg,#6b49f2,#c2409d,#0e7fa8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lt::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,#fffffff0 50%,transparent 60%);transform:translateX(-120%);animation:bsweep 4.5s ease-in-out infinite;pointer-events:none}
+.logo{font:800 1.2rem Prompt;display:flex;gap:8px;align-items:center}
+.logo i{font-style:normal;display:inline-block;transform:rotateY(25deg) rotateX(10deg);filter:drop-shadow(3px 4px 0 #7b5cff55)}
+nav{padding:12px 18px}
+#tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:0;background:#fff;padding:9px 16px;border-radius:14px;cursor:pointer;font-weight:600;color:var(--ink);box-shadow:0 4px 0 #cfc8ff;transition:transform .15s,box-shadow .25s,background .2s,color .2s}
+/* tab active: พื้นหลังโปร่ง ตัวเลื่อน .ind ทำหน้าที่ไฮไลต์ (segmented control) */
+.tab{position:relative;z-index:1}
+.tab.on{background:transparent;color:#fff;box-shadow:none}
+.ind{will-change:transform;position:absolute;left:0;top:0;width:100px;transform-origin:0 0;border-radius:14px;z-index:0;pointer-events:none;background:linear-gradient(120deg,#6b49f2,#c2409d);box-shadow:0 4px 0 #4a34c9,0 0 22px 3px #7b5cff80;transition:transform .35s cubic-bezier(.34,1.3,.64,1),opacity .2s}
+.tab:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}
+/* 8) ปุ่ม: hover/active/ripple (ripple ใช้ ::after + --rx/--ry จาก JS) */
+.btn{position:relative;overflow:hidden;border:0;cursor:pointer;padding:10px 18px;border-radius:14px;font-weight:600;font-size:.95rem;color:#fff;background:linear-gradient(180deg,#8566ff,var(--violet-d));--gl:#7b5cff;box-shadow:0 5px 0 #4a34c9,0 10px 18px #7b5cff44;transition:transform .12s,box-shadow .12s,filter .12s}
+.btn:hover{filter:brightness(1.06) drop-shadow(0 0 10px var(--gl))}
+.btn:not(:disabled):active{transform:translateY(4px);box-shadow:0 1px 0 #0003}
+.btn::after{content:"";position:absolute;left:var(--rx,50%);top:var(--ry,50%);width:10px;height:10px;border-radius:50%;background:#ffffff88;transform:translate(-50%,-50%) scale(0);opacity:0;pointer-events:none}
+.btn.rip::after{animation:ripple .55s ease-out}
+@keyframes ripple{from{transform:translate(-50%,-50%) scale(0);opacity:1}to{transform:translate(-50%,-50%) scale(28);opacity:0}}
+.btn.mint{--gl:#06d6a0;color:var(--ink);background:linear-gradient(180deg,#9bf8d9,var(--mint));box-shadow:0 5px 0 #04906c,0 10px 18px #06d6a044}
+.btn.rose{--gl:#ff6b8b;color:var(--ink);background:linear-gradient(180deg,#ff9db6,var(--rose));box-shadow:0 5px 0 #c93a5c}
+.btn.sun{--gl:#ffd166;background:linear-gradient(180deg,#ffe49a,var(--sun));color:var(--ink);box-shadow:0 5px 0 #d9a52a}
+.btn.sm{padding:6px 12px;font-size:.85rem;box-shadow:0 3px 0 #0003}
+main{max-width:1000px;margin:0 auto;padding:6px 18px 60px}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:center;padding:24px 0}
+/* 7) หัวข้อไล่สี */
+.hero h1{font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.3;letter-spacing:-.02em;padding-bottom:.08em;background:linear-gradient(120deg,#1d1b3a,#7b5cff 60%,#ff6b8b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:12px 0 18px;color:var(--mute);max-width:46ch}
+/* Hero: Floating Card Stack 3D (drop-shadow อยู่ที่ .scene ไม่ใช่บน preserve-3d) */
+.scene{position:relative;perspective:900px;height:260px;display:grid;place-items:center;filter:drop-shadow(0 14px 14px #4a34c944)}
+.scene::after{content:"";position:absolute;left:50%;bottom:6px;width:240px;height:26px;transform:translateX(-50%);background:radial-gradient(ellipse,#1d1b3a55,transparent 70%);filter:blur(6px);pointer-events:none}
+.stack{position:relative;width:200px;height:200px;transform-style:preserve-3d;transform:rotateX(var(--rx,8deg)) rotateY(var(--ry,-18deg));transition:transform .3s ease-out}
+.sc{will-change:transform;position:absolute;left:0;top:0;width:150px;height:170px;border-radius:24px;display:grid;place-content:center;justify-items:center;gap:6px;border:3px solid #fff9;backface-visibility:hidden;box-shadow:inset 0 3px 0 #ffffffb0,inset 0 -14px 24px #1d1b3a22,0 14px 26px #4a34c940;animation:bob 5s ease-in-out infinite;animation-delay:var(--d,0s)}
+.sc i{font-style:normal;font-size:3rem;line-height:1}
+.sc b{font:800 1rem Prompt;color:var(--ink)}
+.sc1{--d:0s;transform:translate3d(-30px,30px,0) rotateZ(-7deg);background:linear-gradient(145deg,#d9c4ff,#a98bff)}
+.sc2{--d:-1.2s;transform:translate3d(10px,10px,50px) rotateZ(4deg);background:linear-gradient(145deg,#ffc2d1,#ff8fab)}
+.sc3{--d:-2.4s;transform:translate3d(50px,-10px,100px) rotateZ(-3deg);background:linear-gradient(145deg,#b9ddff,#6fc0f5)}
+.sc4{--d:-3.6s;transform:translate3d(90px,10px,150px) rotateZ(6deg);background:linear-gradient(145deg,#ffe9a8,#ffb27a)}
+@keyframes bob{50%{translate:0 -12px}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;perspective:900px}
+/* 1+2) การ์ด: เงา 4 ชั้น, transition ปกติ/ตอน hover, glare */
+.card{background:var(--card);border-radius:22px;padding:16px;box-shadow:0 1px 2px #1d1b3a1f,0 8px 24px #7b5cff2e,0 22px 40px -8px #4a34c940,inset 0 1px 0 #ffffffcc;border:2px solid #fff;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .3s;transform-style:preserve-3d;position:relative}
+.card:hover{transition:transform .08s linear,box-shadow .3s;box-shadow:0 1px 2px #1d1b3a24,0 12px 30px #7b5cff3d,0 30px 50px -8px #4a34c94d,inset 0 1px 0 #ffffffcc}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(400px circle at var(--gx,50%) var(--gy,50%),#ffffff80,transparent 60%)}
+.card:hover::after{opacity:1}
+.card::before{content:"";position:absolute;left:16px;right:16px;top:0;height:5px;border-radius:0 0 8px 8px;background:var(--cg,transparent);box-shadow:0 6px 18px var(--cglow,transparent);pointer-events:none}
+.c-study{--cg:linear-gradient(90deg,#8ecbff,#7b5cff);--cglow:#8ecbff88}
+.c-food{--cg:linear-gradient(90deg,#ffd97d,#ffb27a);--cglow:#ffb27a88}
+.c-heart{--cg:linear-gradient(90deg,#ff8fab,#c9a7ff);--cglow:#ff8fab88}
+.c-gear{--cg:linear-gradient(90deg,#7cf5c9,#8ecbff);--cglow:#7cf5c988}
+.c-other{--cg:linear-gradient(90deg,#c9a7ff,#ffd97d);--cglow:#c9a7ff88}
+.card h3{font-size:1.05rem;margin:6px 0}
+.card p{color:var(--mute);font-size:.93rem;white-space:pre-wrap;word-break:break-word}
+.card img.pic{width:100%;max-height:200px;object-fit:cover;border-radius:14px;margin-top:10px}
+/* 6) badge */
+.badge{display:inline-block;font:600 .72rem Prompt;letter-spacing:.02em;padding:3px 10px;border-radius:99px;background:#efeaff;color:#3b2a99;border:1px solid #0000000d}
+.s-open{background:#ffd97d;color:#5c3b00}.s-helping{background:#8ecbff;color:#033d56}.s-done{background:#7cf5c9;color:#044d37;position:relative;overflow:hidden}
+.s-done::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,#ffffffb0 50%,transparent 70%);transform:translateX(-110%);animation:bsweep 3s ease-in-out infinite;pointer-events:none}
+@keyframes bsweep{to{transform:translateX(110%)}}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:.82rem;color:var(--mute);gap:6px;flex-wrap:wrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.panel{background:var(--card);padding:20px;border-radius:22px;box-shadow:0 10px 0 #d9d2ff,0 20px 30px #4a34c922;border:2px solid #fff}
+.auth{max-width:420px;margin:40px auto}
+input,textarea,select{width:100%;padding:11px 13px;border-radius:12px;border:2px solid #ddd6ff;font:inherit;background:#fff;margin:5px 0 10px}
+input,textarea,select{transition:border-color .2s,box-shadow .25s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 4px #4cc9f044,0 6px 18px #4cc9f033}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:46px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:auto;margin:0;padding:6px 8px;border:0;background:transparent;cursor:pointer;font-size:18px;line-height:1;opacity:.65;border-radius:8px}
+.eye:hover{opacity:1;background:#f3efff}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+label{font-weight:600;font-size:.9rem}
+.modal{position:fixed;inset:0;background:#1d1b3a80;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;place-items:center;z-index:50;padding:14px;overflow:auto}
+.modal.show{display:grid;animation:fade .25s ease-out}
+@keyframes fade{from{opacity:0}}
+.modal .panel{width:min(520px,100%);max-height:92vh;overflow:auto;animation:pop .4s cubic-bezier(.34,1.3,.64,1)}
+@keyframes pop{from{transform:translateY(16px) scale(.92);opacity:0}}
+.lb{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed #cfc8ff}
+.medal{font:800 1.2rem Prompt;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--sun);box-shadow:0 3px 0 #d9a52a}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:8px;text-align:left;border-bottom:1px solid #e6e1ff}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.stat{background:#fff;border-radius:18px;padding:14px;text-align:center;box-shadow:0 6px 0 #d9d2ff}
+main h2{display:inline;padding:0 .2em;background:linear-gradient(transparent 62%,#ffd97dbb 62%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.stat:nth-child(1){background:linear-gradient(180deg,#efe6ff,#fff)}.stat:nth-child(1) b{color:#5a3bd8}
+.stat:nth-child(2){background:linear-gradient(180deg,#dcfff3,#fff)}.stat:nth-child(2) b{color:#067a5a}
+.stat:nth-child(3){background:linear-gradient(180deg,#ffe6ed,#fff)}.stat:nth-child(3) b{color:#c2255c}
+.stat b{display:block;font:800 2rem Prompt;color:var(--violet)}
+.cm{background:#f4f1ff;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:.9rem}
+.err{color:#c9304f;font-weight:600;min-height:1.3em}
+/* 10) toast สปริง */
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,30px) scale(.9);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:10px 20px;border-radius:99px;z-index:99;box-shadow:0 10px 30px #1d1b3a55;transition:transform .5s cubic-bezier(.34,1.56,.64,1),opacity .25s}
+.toast.show{transform:translate(-50%,0) scale(1);opacity:1}
+.empty{text-align:center;padding:40px 10px;color:var(--mute)}
+/* ---- MapTiler help-location picker ---- */
+.help-map-wrap{margin:12px 0 14px;padding:12px;border:1px solid #d9d2ff;border-radius:16px;background:#ffffffa8}
+.help-map-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.help-map{height:280px;width:100%;border-radius:13px;overflow:hidden;border:1px solid #d9d2ff;z-index:1}
+.help-map-note{font-size:.82rem;color:var(--mute);margin-top:7px;line-height:1.5}
+.help-map-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.help-map-actions button{font-size:.82rem}
+.post-map{height:210px;width:100%;border-radius:13px;margin:10px 0;overflow:hidden;border:1px solid #d9d2ff}
+.leaflet-container{font-family:Sarabun,system-ui,sans-serif;background:#eaf4fb;color:#17243a}
+/* แผนที่รวม: โทนสว่าง อ่านง่ายทั้งมือถือและคอม */
+.help-overview-wrap{background:#fff;border:1px solid #dbe7f3;border-radius:20px;padding:14px;margin:12px 0 20px;box-shadow:0 8px 24px #31547712}
+.help-overview-map{height:390px;width:100%;border-radius:15px;overflow:hidden;border:1px solid #cbdced;background:#eaf4fb}
+.help-overview-note{color:#40536b;font-size:.92rem;line-height:1.6;margin:8px 0}
+.nearby-list{display:grid;gap:10px;margin-top:12px}
+.nearby-item{background:#f5f9ff;border:1px solid #dce8f5;border-radius:13px;padding:11px;color:#1d2d43}
+.nearby-item small{color:#52657c}
+.map-legend{display:flex;gap:12px;flex-wrap:wrap;color:#34465d;font-size:.85rem;margin:8px 0}
+.help-map-wrap{background:#fff;color:#1d2d43;border-color:#d6e3f0}
+.help-map-note{color:#40536b}
+@media(max-width:600px){.help-map{height:245px}.post-map{height:190px}}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.scene{height:240px}}
+/* ---- motion ---- */
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}}
+@keyframes glow{50%{filter:drop-shadow(0 0 14px #7b5cff99)}}
+@keyframes ckin{to{transform:scale(1)}}
+@keyframes bob2{50%{transform:translateY(-10px) rotate(4deg)}}
+@keyframes cf{0%{transform:translate(0,0) rotate(0);opacity:1}55%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:1}100%{transform:translate(calc(var(--dx)*1.1),calc(var(--dy) + 140px)) rotate(calc(var(--rot)*1.6));opacity:0}}
+#app.enter .hero>div,#app.enter .card,#app.enter .panel,#app.enter .stat,#app.enter .lb,#app.enter>h2{animation:rise .35s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*28ms)}
+#app.enter .hero h1{animation:wipe .7s .1s cubic-bezier(.2,.8,.2,1) backwards}
+.card.sr{opacity:0;transform:translateY(24px);transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s}
+.card.sr.in{opacity:1;transform:none}
+.btn.cta{animation:glow 2.6s ease-in-out infinite}
+.btn.cta:hover{animation:none;transform:translateY(-2px) scale(1.02);filter:brightness(1.06) drop-shadow(0 8px 16px #7b5cffaa)}
+.btn.cta:not(:disabled):active{transform:translateY(4px)}
+.modal .panel.stag>*{animation:rise .4s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*40ms + 120ms)}
+.ck{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--aqua);color:var(--ink);margin-right:8px;font-size:.8rem;font-weight:800;transform:scale(0)}
+.toast.show .ck{animation:ckin .5s .15s cubic-bezier(.34,1.56,.64,1) forwards}
+.glow{will-change:transform;position:fixed;top:0;left:0;width:480px;height:480px;margin:-240px 0 0 -240px;border-radius:50%;z-index:-1;pointer-events:none;opacity:0;background:radial-gradient(circle,#c9a7ff 0,#8ecbff66 40%,transparent 68%);transition:transform .35s ease-out,opacity .6s}
+.glow.on{opacity:.45}
+.cf{position:fixed;z-index:120;width:9px;height:14px;border-radius:2px;background:var(--c);pointer-events:none;animation:cf 1s cubic-bezier(.2,.7,.3,1) forwards}
+.sk i{display:block;height:14px;border-radius:8px;background:#e6e0ff;margin:12px 0;position:relative;overflow:hidden}
+.sk i.img{height:90px}
+.sk i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffffd0 50%,transparent 70%);transform:translateX(-100%);animation:bsweep 1.4s ease-in-out infinite}
+.sk::before{display:none}
+.grid>.empty{grid-column:1/-1}
+.ei{font-size:3.4rem;line-height:1.2;display:inline-block;animation:bob2 3.5s ease-in-out infinite;filter:drop-shadow(0 8px 6px #4a34c933)}
+.btn:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.5);box-shadow:0 3px 0 #0002}
+.badge.flag{background:#c81e48;color:#fff}
+.cm.hot{background:#ffe0e7;border-left:4px solid #c81e48}
+.pts{display:flex;align-items:center;gap:16px;margin:12px 0 18px}
+.pts-n{font:800 1.3rem Prompt}.pts-n b{font-size:2.3rem;color:#5a3bd8}
+@media(hover:none){.glow{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ck{transform:none}}
+</style>
+
+<!-- ===== INTRO LOGO (Love friend.) : fonts + styles (scoped ใต้ #introOverlay เพื่อไม่ชนกับหน้าหลัก) ===== -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<style>
+html.intro-lock,html.intro-lock body{overflow:hidden}
+#introOverlay{
+  --bg-color:#FFFFFF;--text-black:#111111;--badge-orange:#F28518;--badge-orange-hover:#E6760B;
+  --spring-ease:cubic-bezier(0.22,1.28,0.36,1);--smooth-out:cubic-bezier(0.16,1,0.3,1);
+  position:fixed;inset:0;z-index:99999;background:var(--bg-color);color:var(--text-black);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Plus Jakarta Sans','Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  user-select:none;-webkit-user-select:none;overflow:hidden;line-height:1.5;
+  transition:opacity .7s ease,visibility .7s ease,transform .7s var(--smooth-out);
+}
+#introOverlay *{box-sizing:border-box;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;margin:0}
+#introOverlay.is-leaving{opacity:0;visibility:hidden;transform:scale(1.04);pointer-events:none}
+#introOverlay .initial-glyph svg{display:block;width:100%;height:100%;fill:#111111}
+#introOverlay .intro-main{display:flex;align-items:center;justify-content:center;width:100%}
+#introOverlay .logo-stage{
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 1.5rem;
+      border-radius: 24px;
+      transition: transform 0.3s var(--smooth-out);
+      
+      font-size: clamp(2.35rem, 6.8vw, 4.75rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+#introOverlay .logo-stage:active{
+      transform: scale(0.985);
+    }
+#introOverlay .word-love-wrapper{
+      display: inline-flex;
+      align-items: center;
+      overflow: hidden;
+      
+      max-width: 0px;
+      opacity: 0;
+      margin-right: 0px;
+      transform: translateX(28px) scaleX(0.82) skewX(-6deg);
+      transform-origin: right center;
+      transition:
+        max-width 0.78s var(--spring-ease),
+        margin-right 0.78s var(--spring-ease),
+        opacity 0.42s ease-out,
+        transform 0.85s var(--spring-ease);
+      will-change: max-width, transform, opacity;
+    }
+#introOverlay .word-love{
+      display: inline-block;
+      color: var(--text-black);
+      white-space: nowrap;
+      padding: 0.14em 0.04em;
+    }
+#introOverlay .logo-stage.is-expanded .word-love-wrapper{
+      max-width: 4.2em;
+      margin-right: 0.24em;
+      opacity: 1;
+      transform: translateX(0px) scaleX(1) skewX(0deg);
+    }
+#introOverlay .word-love span{
+      display: inline-block;
+      transform-origin: bottom center;
+    }
+#introOverlay .logo-stage.is-expanded .word-love span{
+      animation: letterSettle 0.75s var(--spring-ease) backwards;
+    }
+#introOverlay .logo-stage.is-expanded .word-love span:nth-child(1){ animation-delay: 0.06s; }
+#introOverlay .logo-stage.is-expanded .word-love span:nth-child(2){ animation-delay: 0.09s; }
+#introOverlay .logo-stage.is-expanded .word-love span:nth-child(3){ animation-delay: 0.12s; }
+#introOverlay .logo-stage.is-expanded .word-love span:nth-child(4){ animation-delay: 0.15s; }
+@keyframes letterSettle{
+      0% {
+        transform: translateY(8px) scaleY(0.86) rotate(-4deg);
+      }
+      55% {
+        transform: translateY(-3px) scaleY(1.06) rotate(1.5deg);
+      }
+      100% {
+        transform: translateY(0) scaleY(1) rotate(0deg);
+      }
+    }
+#introOverlay .badge-container{
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      
+      width: 2.85em;
+      height: 1.48em;
+      padding: 0 0.34em;
+      transition:
+        width 0.82s var(--spring-ease),
+        transform 0.6s var(--spring-ease);
+      will-change: width, transform;
+      z-index: 2;
+    }
+#introOverlay .logo-stage.is-breathing .badge-container{
+      animation: badgeBreath 1.35s ease-in-out infinite;
+    }
+@keyframes badgeBreath{
+      0%, 100% {
+        transform: scale(1, 1) rotate(0deg);
+      }
+      35% {
+        transform: scale(1.03, 0.97) rotate(-1.4deg);
+      }
+      70% {
+        transform: scale(0.98, 1.03) rotate(1.2deg);
+      }
+    }
+#introOverlay .logo-stage.is-expanded .badge-container{
+      width: 3.78em;
+      animation: badgePop 0.82s var(--spring-ease) forwards;
+    }
+@keyframes badgePop{
+      0% {
+        transform: scale(0.95, 1.05) skewX(3deg);
+      }
+      45% {
+        transform: scale(1.035, 0.965) skewX(-2deg);
+      }
+      75% {
+        transform: scale(0.99, 1.01) skewX(0.5deg);
+      }
+      100% {
+        transform: scale(1, 1) skewX(0deg);
+      }
+    }
+#introOverlay .badge-svg-bg{
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      z-index: 0;
+      pointer-events: none;
+    }
+#introOverlay .badge-svg-bg path{
+      fill: var(--badge-orange);
+      transition: fill 0.25s ease;
+    }
+#introOverlay .logo-stage:hover .badge-svg-bg path{
+      fill: var(--badge-orange-hover);
+    }
+#introOverlay .badge-content{
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      color: var(--text-black);
+      white-space: nowrap;
+    }
+#introOverlay .word-friend-prefix{
+      display: inline-block;
+      transform: translateY(-0.02em);
+    }
+#introOverlay .initial-glyph{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 0.88em;
+      height: 0.88em;
+      margin-left: 0.14em;
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+      transition:
+        width 0.55s var(--spring-ease),
+        margin-left 0.55s var(--spring-ease),
+        opacity 0.25s ease,
+        transform 0.45s var(--spring-ease);
+      overflow: hidden;
+    }
+#introOverlay .logo-stage.is-breathing .initial-glyph svg{
+      animation: glyphBob 1.35s ease-in-out infinite;
+    }
+@keyframes glyphBob{
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-6%) scale(1.06, 0.94); }
+      75% { transform: translateY(3%) scale(0.96, 1.04); }
+    }
+#introOverlay .logo-stage.is-expanded .initial-glyph{
+      width: 0em;
+      margin-left: 0em;
+      opacity: 0;
+      transform: scale(0.2) rotate(25deg);
+    }
+#introOverlay .word-friend-suffix{
+      display: inline-flex;
+      overflow: hidden;
+      max-width: 0em;
+      opacity: 0;
+      transform: translateY(-0.02em) scaleX(0.6);
+      transform-origin: left center;
+      transition:
+        max-width 0.78s var(--spring-ease),
+        opacity 0.38s ease-out 0.08s,
+        transform 0.78s var(--spring-ease);
+    }
+#introOverlay .logo-stage.is-expanded .word-friend-suffix{
+      max-width: 2.5em;
+      opacity: 1;
+      transform: translateY(-0.02em) scaleX(1);
+    }
+</style>
+
+<style id="feedback-system-style">
+.feedback-wrap{max-width:760px;margin:18px auto}
+.feedback-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.feedback-icon{width:52px;height:52px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(135deg,#ffe0ef,#e8e7ff);font-size:26px;box-shadow:0 8px 22px #e879a833}
+.feedback-note{color:var(--mute);font-size:.92rem;line-height:1.65}
+.feedback-form{display:grid;gap:10px;margin-top:14px}
+.feedback-form label{margin:3px 0 -5px}
+.feedback-form textarea{min-height:132px;resize:vertical}
+.feedback-counter{font-size:.78rem;color:var(--mute);text-align:right;margin-top:-7px}
+.feedback-item{border:1px solid var(--line);border-radius:14px;padding:13px;margin:9px 0;background:var(--card)}
+.feedback-item p{white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0}
+.feedback-meta{font-size:.78rem;color:var(--mute);display:flex;gap:10px;flex-wrap:wrap}
+.feedback-hp{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;opacity:0!important}
+</style>
+
+</head>
+<body>
+<!-- ===== INTRO LOGO ===== -->
+<div id="introOverlay" aria-label="Love friend. intro">
+<div class="intro-main">
+    <div
+      id="logoStage"
+      class="logo-stage is-breathing"
+      role="button"
+      tabindex="0"
+      aria-label="Love friend. animated logo"
+    >
+      <!-- Left Word: "Love" -->
+      <div class="word-love-wrapper" aria-hidden="false">
+        <span class="word-love">
+          <span>L</span><span>o</span><span>v</span><span>e</span>
+        </span>
+      </div>
+
+      <!-- Right Orange Morphing Badge: "[ fr + glyph ]" -> "[ friend. ]" -->
+      <div class="badge-container">
+        <!-- SVG path background for smooth organic corner & trapezoid morphing -->
+        <svg
+          class="badge-svg-bg"
+          viewBox="0 0 200 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            id="morphPath"
+            d="M 18,4 L 182,4 Q 196,4 196,18 L 196,82 Q 196,96 182,96 L 18,96 Q 4,96 4,82 L 4,18 Q 4,4 18,4 Z"
+          />
+        </svg>
+
+        <!-- Typography & Morphing Glyph Content -->
+        <div class="badge-content">
+          <span class="word-friend-prefix">fr</span>
+
+          <!-- Minimal Geometric Friendship/Smiley Glyph (Matches initial compact state) -->
+          <span class="initial-glyph" aria-hidden="true">
+            <svg viewBox="0 0 44 44" >
+              <!-- Stylized person / warm smile emblem -->
+              <circle cx="22" cy="13.5" r="5.5" />
+              <path d="M11.5 31.5C11.5 25.4 16.1 21.5 22 21.5C27.9 21.5 32.5 25.4 32.5 31.5C32.5 33.4 31 34.8 29.1 34.8H14.9C13 34.8 11.5 33.4 11.5 31.5Z" />
+              <!-- Subtle heart/spark accent -->
+              <circle cx="33.5" cy="11.5" r="2.3" />
+            </svg>
+          </span>
+
+          <!-- Expanding suffix "iend." -->
+          <span class="word-friend-suffix">iend.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+
+    /**
+     * Kinetic Typography Morphing Controller
+     * Synchronizes organic SVG corner/trapezoid morphing with CSS spring layout transitions.
+     */
+    (function () {
+      const logoStage = document.getElementById('logoStage');
+      const morphPath = document.getElementById('morphPath');
+
+      let sequenceTimers = [];
+      let rafId = null;
+
+      // Keyframe corner shapes in a 200x100 SVG coordinate space
+      // Produces the organic trapezoid / rounded-rectangle morph seen in the reference video
+      const SHAPES = {
+        // Compact initial rounded box
+        compact: {
+          tl: [10, 8], tr: [190, 8], br: [190, 92], bl: [10, 92],
+          r: 18
+        },
+        // Subtle organic trapezoid wobble (tilted slightly like frame 0:01 - 0:02)
+        wobbleA: {
+          tl: [6, 12], tr: [188, 4], br: [194, 94], bl: [12, 90],
+          r: 20
+        },
+        wobbleB: {
+          tl: [12, 5], tr: [194, 11], br: [188, 90], bl: [6, 95],
+          r: 19
+        },
+        // Stretched mid-transition shear during expansion
+        stretch: {
+          tl: [4, 6], tr: [196, 8], br: [194, 94], bl: [6, 92],
+          r: 16
+        },
+        // Crisp final rounded rectangle
+        final: {
+          tl: [4, 4], tr: [196, 4], br: [196, 96], bl: [4, 96],
+          r: 15
+        }
+      };
+
+      /**
+       * Generates a smooth SVG path string with rounded corners from 4 arbitrary corner points.
+       */
+      function buildRoundedQuadPath(shape) {
+        const { tl, tr, br, bl, r } = shape;
+        const pts = [tl, tr, br, bl];
+        let d = '';
+
+        for (let i = 0; i < 4; i++) {
+          const curr = pts[i];
+          const prev = pts[(i + 3) % 4];
+          const next = pts[(i + 1) % 4];
+
+          // Vector to previous point
+          const v1x = prev[0] - curr[0];
+          const v1y = prev[1] - curr[1];
+          const len1 = Math.hypot(v1x, v1y) || 1;
+
+          // Vector to next point
+          const v2x = next[0] - curr[0];
+          const v2y = next[1] - curr[1];
+          const len2 = Math.hypot(v2x, v2y) || 1;
+
+          const startX = curr[0] + (v1x / len1) * r;
+          const startY = curr[1] + (v1y / len1) * r;
+          const endX = curr[0] + (v2x / len2) * r;
+          const endY = curr[1] + (v2y / len2) * r;
+
+          if (i === 0) {
+            d += `M ${startX.toFixed(2)},${startY.toFixed(2)} `;
+          } else {
+            d += `L ${startX.toFixed(2)},${startY.toFixed(2)} `;
+          }
+          d += `Q ${curr[0].toFixed(2)},${curr[1].toFixed(2)} ${endX.toFixed(2)},${endY.toFixed(2)} `;
+        }
+
+        return d + 'Z';
+      }
+
+      /**
+       * Linear interpolation helper
+       */
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      /**
+       * Interpolates between two quad shapes
+       */
+      function interpolateShapes(s1, s2, t) {
+        return {
+          tl: [lerp(s1.tl[0], s2.tl[0], t), lerp(s1.tl[1], s2.tl[1], t)],
+          tr: [lerp(s1.tr[0], s2.tr[0], t), lerp(s1.tr[1], s2.tr[1], t)],
+          br: [lerp(s1.br[0], s2.br[0], t), lerp(s1.br[1], s2.br[1], t)],
+          bl: [lerp(s1.bl[0], s2.bl[0], t), lerp(s1.bl[1], s2.bl[1], t)],
+          r: lerp(s1.r, s2.r, t)
+        };
+      }
+
+      /**
+       * Smooth easeInOutCubic
+       */
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      /**
+       * Elastic spring ease for final settle
+       */
+      function easeOutElastic(x) {
+        const c4 = (2 * Math.PI) / 3;
+        return x === 0
+          ? 0
+          : x === 1
+          ? 1
+          : Math.pow(2, -10 * x) * Math.sin((x * 10 - 0.75) * c4) + 1;
+      }
+
+      /**
+       * Animates the SVG path between two shapes over a given duration
+       */
+      function animatePathMorph(fromShape, toShape, durationMs, easingFn = easeInOutCubic) {
+        if (rafId) cancelAnimationFrame(rafId);
+        const startTime = performance.now();
+
+        function step(now) {
+          const elapsed = now - startTime;
+          const rawT = Math.min(elapsed / durationMs, 1);
+          const easedT = easingFn(rawT);
+
+          const currentShape = interpolateShapes(fromShape, toShape, easedT);
+          morphPath.setAttribute('d', buildRoundedQuadPath(currentShape));
+
+          if (rawT < 1) {
+            rafId = requestAnimationFrame(step);
+          }
+        }
+
+        rafId = requestAnimationFrame(step);
+      }
+
+      /**
+       * Clears all active timers
+       */
+      function clearAllTimers() {
+        sequenceTimers.forEach((id) => clearTimeout(id));
+        sequenceTimers = [];
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      /**
+       * Main Animation Sequence
+       */
+      function playSequence() {
+        clearAllTimers();
+
+        // 1. Reset to initial compact state
+        logoStage.classList.remove('is-expanded');
+        logoStage.classList.add('is-breathing');
+        morphPath.setAttribute('d', buildRoundedQuadPath(SHAPES.compact));
+
+        // 2. Subtle organic corner wobble sequence (0.12s -> 1.14s)
+        sequenceTimers.push(
+          setTimeout(() => {
+            animatePathMorph(SHAPES.compact, SHAPES.wobbleA, 480, easeInOutCubic);
+          }, 120)
+        );
+
+        sequenceTimers.push(
+          setTimeout(() => {
+            animatePathMorph(SHAPES.wobbleA, SHAPES.wobbleB, 520, easeInOutCubic);
+          }, 620)
+        );
+
+        // 3. Elastic Expansion & Split Reveal (1.22s)
+        sequenceTimers.push(
+          setTimeout(() => {
+            logoStage.classList.remove('is-breathing');
+            logoStage.classList.add('is-expanded');
+
+            // First stretch shear, then settle into crisp rounded rectangle
+            animatePathMorph(SHAPES.wobbleB, SHAPES.stretch, 220, easeInOutCubic);
+
+            sequenceTimers.push(
+              setTimeout(() => {
+                animatePathMorph(SHAPES.stretch, SHAPES.final, 680, easeOutElastic);
+              }, 220)
+            );
+          }, 1220)
+        );
+      }
+
+      // ===== เล่นอนิเมชันโลโก้ แล้วเข้าสู่หน้าหลัก =====
+      const overlay = document.getElementById('introOverlay');
+      const root = document.documentElement;
+      let leaving = false;
+
+      function enterMain() {
+        if (leaving) return;
+        leaving = true;
+        clearAllTimers();
+        overlay.classList.add('is-leaving');
+        setTimeout(() => {
+          root.classList.remove('intro-lock');
+          overlay.remove();
+        }, 750);
+      }
+
+      root.classList.add('intro-lock');
+      playSequence();
+
+      // อนิเมชันจบที่ ~2.1 วิ -> ค้างโลโก้สักครู่ -> เข้าหน้าหลัก
+      setTimeout(enterMain, 3200);
+
+      // แตะ/กด Enter/Space/Esc เพื่อข้ามได้
+      overlay.addEventListener('click', enterMain);
+      document.addEventListener('keydown', (e) => {
+        if (!leaving && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape')) {
+          e.preventDefault();
+          enterMain();
+        }
+      }, true);
+    })();
+  
+</script>
+<!-- ===== /INTRO LOGO ===== -->
+
+<div class="orb" style="--c:#c9a7ff;width:200px;height:200px;top:6%;left:-3%"></div>
+<div class="orb" style="--c:#7cf5c9;width:150px;height:150px;top:58%;right:2%;animation-delay:-2s"></div>
+<div class="orb" style="--c:#ff8fab;width:180px;height:180px;top:30%;right:22%;animation-delay:-4s"></div>
+<div class="orb" style="--c:#8ecbff;width:220px;height:220px;bottom:-4%;left:30%;animation-delay:-6s"></div>
+<div class="orb" style="--c:#ffd97d;width:130px;height:130px;top:12%;left:40%;animation-delay:-8s"></div>
+<div class="orb" style="--c:#ffb27a;width:170px;height:170px;bottom:12%;left:2%;animation-delay:-3s"></div>
+<div class="glow" id="glow"></div>
+
+<header>
+  <div class="logo"><i>🤝</i> <span class="lt">เพื่อนช่วยเพื่อน</span></div>
+  <div id="who"></div>
+</header>
+<nav id="nav"><div id="tabs"></div><span class="ind" id="ind"></span></nav>
+<main id="app"></main>
+
+<div class="modal" id="modal"><div class="panel" id="mbody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-database-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyC4KiMbVWpMNB-oNx_6tTVLsZH65ncrTZM",
+  authDomain:"smte0101001101001101.firebaseapp.com",
+  databaseURL:"https://smte0101001101001101-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"smte0101001101001101",
+  storageBucket:"smte0101001101001101.firebasestorage.app",
+  messagingSenderId:"414868519224",
+  appId:"1:414868519224:web:51ca79147e64cda389e9cd"
+});
+const db=firebase.database();
+// ใส่ MapTiler API Key ของโปรเจกต์ตรงนี้ (แนะนำจำกัดโดเมนในหน้า MapTiler Cloud)
+const MAPTILER_KEY="fL1rm6sZr4i6niC5rYcu";
+const MAP_START=[15.0,102.0]; // จุดเริ่มต้นแผนที่ประเทศไทย
+let selectedHelpLocation=null, helpPickerMap=null, helpPickerMarker=null, detailMap=null, overviewMap=null, helperPosition=null, overviewMarkers=[], ovT=0;
+// ---------- เก็บพิกัดไว้ในเครื่อง (localStorage) เปิดใหม่ไม่หาย ----------
+const POS_KEY="lf_helper_pos",PIN_KEY="lf_last_pin";
+function loadSaved(k){try{const o=JSON.parse(localStorage.getItem(k)||"null");if(o&&Number.isFinite(Number(o.lat))&&Number.isFinite(Number(o.lng)))return{lat:Number(o.lat),lng:Number(o.lng),at:Number(o.at)||0,src:o.src||""}}catch(e){}return null}
+function saveSaved(k,v){try{localStorage.setItem(k,JSON.stringify({lat:v.lat,lng:v.lng,at:Date.now(),src:v.src||""}))}catch(e){}}
+function dropSaved(k){try{localStorage.removeItem(k)}catch(e){}}
+helperPosition=loadSaved(POS_KEY);
+// หาตำแหน่งจากอินเทอร์เน็ต (ระดับเมือง) ใช้เป็นแผนสำรองเมื่อ GPS ใช้ไม่ได้
+async function ipLocate(){
+  const tries=[["https://ipwho.is/",j=>j&&j.success!==false&&Number.isFinite(Number(j.latitude))?{lat:Number(j.latitude),lng:Number(j.longitude)}:null],
+               ["https://ipapi.co/json/",j=>j&&Number.isFinite(Number(j.latitude))?{lat:Number(j.latitude),lng:Number(j.longitude)}:null]];
+  for(const [u,f] of tries){
+    try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),6000);const r=await fetch(u,{signal:c.signal});clearTimeout(tm);const p=f(await r.json());if(p)return{...p,src:"ip"}}catch(e){}
+  }
+  throw new Error("ip-failed");
+}
+// ลำดับ: GPS แม่นยำ -> GPS แบบประหยัด/ใช้ Wi-Fi -> ตำแหน่งจาก IP (ไม่ใช้ IP ถ้าผู้ใช้กดปฏิเสธสิทธิ์เอง)
+function getPosition(){
+  return new Promise((resolve,reject)=>{
+    const insecure=!window.isSecureContext||location.protocol==="file:";
+    const viaIP=why=>ipLocate().then(resolve,()=>reject(why));
+    if(!navigator.geolocation||insecure){viaIP({code:0,insecure});return}
+    const ok=p=>resolve({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,src:"gps"});
+    navigator.geolocation.getCurrentPosition(ok,e1=>{
+      if(e1.code===1){reject(e1);return}
+      navigator.geolocation.getCurrentPosition(ok,e2=>viaIP(e2),{enableHighAccuracy:false,timeout:20000,maximumAge:600000});
+    },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+  });
+}
+function posErrMsg(e){
+  if(e&&e.insecure)return"หน้านี้เปิดแบบไม่ใช่ https จึงขอตำแหน่งจากเครื่องไม่ได้ (และเช็คจากอินเทอร์เน็ตก็ไม่สำเร็จ) · แตะบนแผนที่เพื่อปักหมุดเองได้เลย";
+  if(e&&e.code===1)return"ยังไม่ได้อนุญาตตำแหน่ง · แตะไอคอนแม่กุญแจข้างช่องที่อยู่เว็บ เลือก 'อนุญาต' ตำแหน่ง แล้วกดใหม่";
+  if(e&&e.code===3)return"หาตำแหน่งนานเกินไป · ลองเปิด GPS/Wi-Fi แล้วกดใหม่ หรือแตะแผนที่เพื่อปักหมุดเอง";
+  return"หาตำแหน่งไม่เจอ · ลองเปิด GPS/Wi-Fi แล้วกดใหม่ หรือแตะแผนที่เพื่อปักหมุดเอง";
+}
+function setMyPos(p){helperPosition={lat:p.lat,lng:p.lng,src:p.src,at:Date.now()};saveSaved(POS_KEY,helperPosition)}
+const srcNote=p=>p.src==="ip"?"ได้ตำแหน่งโดยประมาณจากอินเทอร์เน็ต (ระดับเมือง)":"พบตำแหน่งของคุณแล้ว";
+const errT=e=>toast("ไม่สำเร็จ: "+((e&&e.message)||e),4000);
+const ADMIN_CODE="ครูกิ๊ฟครับพอจะได้เกรด4ไหมครับ"; // เปลี่ยนรหัสนี้ก่อนใช้งานจริง
+const CATS={study:"📚 การเรียน",food:"🍚 อาหาร/ของใช้",heart:"💬 ปรึกษาใจ",gear:"🎒 อุปกรณ์",other:"🧩 อื่นๆ"};
+const ST={open:"รอผู้ช่วย",helping:"มีคนช่วยแล้ว",done:"สำเร็จ 💖"};
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let lastKey="",entT,lastP={x:innerWidth/2,y:innerHeight/3};
+const REWARDS=[
+ {id:"behavior1",icon:"🌟",name:"แลก 1 คะแนนความประพฤติ",cost:1500},
+ {id:"pen",icon:"🖊️",name:"ปากกา 1 แท่ง",cost:1000,note:"เลือกสีตอนแลก"},
+ {id:"pencil",icon:"✏️",name:"ดินสอ 1 แท่ง",cost:1000},
+ {id:"eraser",icon:"🧽",name:"ยางลบ 1 ก้อน",cost:1000},
+ {id:"umbrella",icon:"☂️",name:"ยืมร่ม 1 ครั้ง",cost:500,note:"คืนภายใน 3 วัน"}
+];
+const PEN_COLORS=["แดง","ดำ","น้ำเงิน"],PENALTY=500,FLAG_AT=10;
+const fmt=n=>Number(n||0).toLocaleString("th-TH");
+const rcount=id=>Object.keys(reports[id]||{}).length;
+const flag=id=>rcount(id)>=FLAG_AT?`<span class="badge flag">⚠️ ถูกรายงาน ${rcount(id)} ครั้ง</span>`:"";
+const SK='<div class="grid">'+'<div class="card sk"><i style="width:40%"></i><i></i><i style="width:80%"></i><i class="img"></i></div>'.repeat(3)+'</div>';
+const empty=(e,t)=>`<div class="empty"><div class="ei">${e}</div><div>${t}</div></div>`;
+const io=RM?null:new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -8% 0px"});
+let me=null,posts={},users={},points={},redemptions={},reports={},feedbacks={},tab="home",filter="all",authMode="login",pic="";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const jq=s=>esc(String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'"));
+const isAdmin=()=>me&&me.role==="admin";
+const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?"เมื่อกี้":m<60?m+" นาทีที่แล้ว":m<1440?Math.floor(m/60)+" ชม.ที่แล้ว":Math.floor(m/1440)+" วันที่แล้ว"};
+let toastT;function toast(t,ms){const e=$("#toast");e.innerHTML='<span class="ck">✓</span>'+esc(t);e.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("show"),ms||2400)}
+function modal(h){const m=$("#modal"),was=m.classList.contains("show"),b=$("#mbody");b.innerHTML=h;b.classList.toggle("stag",!was&&!RM);[...b.children].forEach((c,i)=>c.style.setProperty("--i",Math.min(i,8)));m.classList.add("show")}
+function closeM(){$("#modal").classList.remove("show")}
+$("#modal").onclick=e=>{if(e.target.id==="modal")closeM()};
+
+// ---------- auth (ไม่ต้องตั้งค่า Authentication) ----------
+let uid=null;try{uid=localStorage.getItem("uid")}catch(e){}
+const keyOf=u=>encodeURIComponent(u.trim().toLowerCase()).replace(/\./g,"%2E");
+async function hash(s){
+  if(window.crypto&&crypto.subtle){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("kind:"+s));return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("")}
+  let h=5381;for(const c of "kind:"+s)h=(h*33^c.charCodeAt(0))>>>0;return "d"+h;
+}
+function start(){
+  db.ref("users/"+uid).on("value",s=>{me=s.val()?{...s.val(),uid}:null;if(!me)logout();else render()});
+  db.ref("posts").on("value",s=>{posts=s.val()||{};render()});
+  db.ref("users").on("value",s=>{users=s.val()||{};render()});
+  db.ref("points").on("value",s=>{points=s.val()||{};render()});
+  db.ref("redemptions/"+uid).on("value",s=>{redemptions=s.val()||{};render()});
+  db.ref("reports").on("value",s=>{reports=s.val()||{};render()});
+  db.ref("feedback").limitToLast(100).on("value",s=>{feedbacks=s.val()||{};if(isAdmin()&&tab==="admin")render()});
+}
+async function doAuth(){
+  const un=$("#un").value.trim(),pw=$("#pw").value,e=$("#err");e.textContent="";
+  if(!un||un.length<2){e.textContent="กรอกชื่อผู้ใช้";return}
+  if(pw.length<4){e.textContent="รหัสผ่านอย่างน้อย 4 ตัว";return}
+  const k=keyOf(un),h=await hash(pw);
+  try{
+    const snap=await db.ref("users/"+k).get();
+    if(authMode==="login"){
+      if(!snap.exists()){e.textContent="ไม่พบชื่อผู้ใช้นี้ ลองกด 'สมัครสมาชิก'";return}
+      if(snap.val().pass!==h){e.textContent="รหัสผ่านไม่ถูกต้อง";return}
+    }else{
+      const name=$("#nm").value.trim();if(!name){e.textContent="กรอกชื่อที่แสดง";return}
+      if(snap.exists()){e.textContent="ชื่อผู้ใช้นี้ถูกใช้แล้ว";return}
+      const code=($("#ac")||{}).value||"";
+      await db.ref("users/"+k).set({name,username:un,pass:h,role:code.trim()===ADMIN_CODE?"admin":"student",createdAt:Date.now()});
+    }
+    uid=k;try{localStorage.setItem("uid",k)}catch(x){}
+    start();
+  }catch(x){e.textContent="เชื่อมต่อฐานข้อมูลไม่ได้: "+x.message}
+}
+function logout(){try{localStorage.removeItem("uid")}catch(e){}uid=null;me=null;db.ref().off();render()}
+
+// ---------- render ----------
+function togglePw(id,btn){
+  const inp=document.getElementById(id);
+  if(!inp)return;
+  const show=inp.type==="password";
+  inp.type=show?"text":"password";
+  btn.textContent=show?"🙈":"👁️";
+  btn.setAttribute("aria-label",show?"ซ่อนรหัส":"ดูรหัส");
+}
+
+let activeTheme=(()=>{try{return localStorage.getItem("lf_theme")||"light"}catch(e){return "light"}})();
+function applyTheme(){document.body.dataset.theme=activeTheme;try{localStorage.setItem("lf_theme",activeTheme)}catch(e){} }
+function toggleTheme(){activeTheme=activeTheme==="dark"?"light":"dark";applyTheme();render();}
+function levelInfo(score){
+  const levels=[{min:0,max:100,name:"ผู้เริ่มต้นแห่งน้ำใจ",icon:"🌱"},{min:100,max:300,name:"เพื่อนผู้มีน้ำใจ",icon:"💗"},{min:300,max:600,name:"ผู้ช่วยเหลือมือโปร",icon:"🤝"},{min:600,max:1000,name:"ผู้พิทักษ์มิตรภาพ",icon:"🛡️"},{min:1000,max:Infinity,name:"ตำนานแห่งความดี",icon:"👑"}];
+  const n=Math.max(0,Number(score)||0),idx=levels.findIndex((l,i)=>n>=l.min&&(i===levels.length-1||n<l.max)),l=levels[Math.max(0,idx)];
+  const pct=l.max===Infinity?100:Math.max(0,Math.min(100,(n-l.min)/(l.max-l.min)*100));
+  return {level:Math.max(1,idx+1),name:l.name,icon:l.icon,pct,next:l.max===Infinity?null:l.max,remaining:l.max===Infinity?0:Math.max(0,l.max-n)};
+}
+function vProfile(){
+  const score=Number(points[me.uid]?.score||0),lv=levelInfo(score),photo=me.photoURL||me.photo||me.avatar||me.profilePic||me.pic||"";
+  const avatar=photo?`<img src="${esc(photo)}" alt="รูปโปรไฟล์">`:`<span>${esc((me.name||"U").trim().slice(0,1).toUpperCase())}</span>`;
+  const helped=list().filter(p=>p.helperId===me.uid&&p.status==="done").length;
+  const requested=list().filter(p=>p.authorId===me.uid).length;
+  return `<section class="profile-stage"><article class="profile-card tilt-card">
+    <div class="profile-card-glow"></div><div class="profile-topline"><span>LOVE FRIEND · MEMBER CARD</span><span class="profile-chip">${isAdmin()?"🛡️ ADMIN":"✦ MEMBER"}</span></div>
+    <div class="profile-identity"><div class="profile-avatar">${avatar}<i>✦</i></div><div class="profile-name"><h2>${esc(me.name||"สมาชิก")}</h2><p>${esc(me.username||"Love Friend member")}</p><span class="profile-rank">${lv.icon} ${lv.name}</span></div></div>
+    <div class="profile-score"><div><small>คะแนนน้ำใจของคุณ</small><strong>⭐ ${fmt(score)}</strong></div><div class="profile-level">LEVEL <b>${lv.level}</b></div></div>
+    <div class="level-progress-head"><span>ความก้าวหน้าสู่ระดับถัดไป</span><b>${lv.next===null?"MAX LEVEL":fmt(lv.pct)+"%"}</b></div>
+    <div class="level-track"><span style="width:${lv.pct}%"></span></div>
+    <div class="level-hint">${lv.next===null?"คุณอยู่ระดับสูงสุดแล้ว ขอบคุณที่เป็นพลังดี ๆ ให้เพื่อน 💖":"อีก "+fmt(lv.remaining)+" คะแนน จะเลื่อนสู่ระดับถัดไป"}</div>
+    <div class="profile-stats"><div><b>${helped}</b><span>ช่วยสำเร็จ</span></div><div><b>${requested}</b><span>คำขอของฉัน</span></div><div><b>${fmt(score)}</b><span>คะแนนสะสม</span></div></div>
+    <div class="profile-card-shine"></div>
+  </article><p class="profile-footnote">ทุกคะแนนเริ่มจากการช่วยเหลือเล็ก ๆ ที่มีความหมาย ✨</p></section>`;
+}
+
+function render(){
+  applyTheme();
+  const app=$("#app");
+  if(!uid){
+    $("#who").innerHTML=`<button class="btn sm theme-switch" onclick="toggleTheme()" aria-label="เปลี่ยนธีม">${activeTheme==="dark"?"☀️":"🌙"}</button>`;$("#tabs").innerHTML="";$("#ind").style.opacity=0;$("#ind").dataset.p="";
+    app.innerHTML=`<div class="panel auth"><h2>${authMode==="login"?"เข้าสู่ระบบ":"สมัครสมาชิก"}</h2>
+    <p style="color:var(--mute);margin:6px 0 14px">${authMode==="login"?"กลับมาใช้ได้ทุกเมื่อด้วยชื่อผู้ใช้เดิม":"ทุกคนเท่ากันที่นี่ ไม่มีชนชั้น มีแต่เพื่อน"}</p>
+    ${authMode==="reg"?`<label>ชื่อที่แสดง</label><input id="nm" maxlength="30" placeholder="เช่น น้องมินท์">`:""}
+    <label>ชื่อผู้ใช้</label><input id="un" autocapitalize="none" placeholder="ชื่อเล่นหรือรหัสนักเรียน">
+    <label>รหัสผ่าน</label><input id="pw" type="password" placeholder="อย่างน้อย 4 ตัว">
+    ${authMode==="reg"?`<details><summary style="cursor:pointer;margin-bottom:8px">ฉันเป็นคุณครู</summary><div class="pw-wrap"><input id="ac" type="password" placeholder="รหัสแอดมิน"><button type="button" class="eye" onclick="togglePw('ac',this)" aria-label="ดูรหัสแอดมิน" title="ดู/ซ่อนรหัสแอดมิน">👁️</button></div></details>`:""}
+    <div class="err" id="err"></div>
+    <div class="row"><button class="btn" onclick="doAuth()">${authMode==="login"?"เข้าสู่ระบบ":"สมัครเลย"}</button>
+    <button class="btn sun" onclick="authMode=authMode==='login'?'reg':'login';render()">${authMode==="login"?"สมัครสมาชิก":"มีบัญชีแล้ว"}</button></div></div>`;
+    afterRender("auth");return;
+  }
+  if(!me){app.innerHTML=SK;return}
+  $("#who").innerHTML=`<span style="font-weight:600">${esc(me.name)}${isAdmin()?" 🛡️":""}</span> <span class="badge">⭐ ${fmt(points[me.uid]?.score)}</span> <button class="btn sm theme-switch" onclick="toggleTheme()" aria-label="เปลี่ยนธีม">${activeTheme==="dark"?"☀️":"🌙"}</button> <button class="btn sm rose" onclick="logout()">ออก</button>`;
+  const tabs=[["home","🏠 ขอ/ให้ช่วย"],["map","🗺️ แผนที่ใกล้ฉัน"],["mine","📌 ของฉัน"],["top","🏆 คนใจดี"],["rewards","🎁 ของรางวัล"],["profile","👤 โปรไฟล์"],["feedback","💌 แนะนำ"],["twan","🤖 Twan AI"],["chat",window.lfChatLabel?lfChatLabel():"💬 แชต"]];
+  if(isAdmin())tabs.push(["admin","🛡️ แอดมิน"]);
+  $("#tabs").innerHTML=tabs.map(t=>`<button class="tab ${tab===t[0]?"on":""}" onclick="tab='${t[0]}';render()">${t[1]}</button>`).join("");
+  app.innerHTML=({home:vHome,map:vMap,mine:vMine,top:vTop,rewards:vRewards,profile:vProfile,feedback:vFeedback,admin:vAdmin,twan:window.vTwan,chat:window.vChat}[tab]||vHome)();
+  bindTilt();afterRender(tab);
+}
+const list=()=>Object.entries(posts).map(([id,p])=>({id,...p})).sort((a,b)=>b.createdAt-a.createdAt);
+function card(p){
+  const mineP=p.authorId===me.uid,name=p.anon&&!isAdmin()?"ไม่ระบุชื่อ":p.authorName+(p.anon?" (ไม่ระบุชื่อ)":"");
+  const nc=p.comments?Object.keys(p.comments).length:0;
+  return `<div class="card c-${p.cat}"><span class="badge">${CATS[p.cat]||""}</span> <span class="badge s-${p.status}">${ST[p.status]}</span> ${flag(p.id)}
+  <h3>${esc(p.title)}</h3><p>${esc(p.detail)}</p>${p.img?`<img class="pic" src="${p.img}" alt="">`:""}
+  ${p.location&&Number.isFinite(Number(p.location.lat))&&Number.isFinite(Number(p.location.lng))?`<div class="meta"><span>📍 ปักหมุดสถานที่แล้ว</span><button class="btn sun sm" onclick="detail('${p.id}')">ดูแผนที่</button></div>`:`<div class="meta"><span>📍 ไม่ได้ระบุสถานที่</span></div>`}
+  <div class="meta"><span>👤 ${esc(name)} · ${ago(p.createdAt)}</span>${p.helperName?`<span>🤝 ${esc(p.helperName)}</span>`:""}</div>
+  <div class="row">
+   ${p.status==="open"&&!mineP?`<button class="btn mint sm" onclick="help('${p.id}')">ฉันช่วยได้</button>`:""}
+   ${mineP&&p.status==="helping"?`<button class="btn sm" onclick="done('${p.id}')">ขอบคุณ ช่วยสำเร็จ</button>`:""}
+   <button class="btn sun sm" onclick="detail('${p.id}')">💬 ${nc}</button>
+   ${mineP||isAdmin()?`<button class="btn rose sm" onclick="del('${p.id}')">ลบ</button>`:""}
+  </div></div>`;
+}
+function vHome(){
+  const fl=list().filter(p=>filter==="all"||p.cat===filter);
+  return `<div class="hero"><div><h1>ใครลำบาก ใครมีน้ำใจ มาเจอกันที่นี่</h1>
+  <p>บอกสิ่งที่ต้องการให้ช่วย หรือเลือกช่วยเพื่อนที่ต้องการ ทุกการช่วยเหลือได้แต้มน้ำใจ ไม่ว่าอยู่ห้องไหนหรือชั้นไหน</p>
+  <button class="btn cta" onclick="newPost()">✋ ขอความช่วยเหลือ</button></div>
+  <div class="scene"><div class="stack"><div class="sc sc1"><i>🤝</i><b>ช่วยกัน</b></div><div class="sc sc2"><i>💖</i><b>ใจดี</b></div><div class="sc sc3"><i>📚</i><b>ติวให้</b></div><div class="sc sc4"><i>🍚</i><b>แบ่งปัน</b></div></div></div></div>
+  <div class="row" style="margin:0 0 16px"><select style="max-width:220px;margin:0" onchange="filter=this.value;render()"><option value="all">ทุกหมวด</option>${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${filter===k?"selected":""}>${v}</option>`).join("")}</select></div>
+  <div class="grid">${fl.map(card).join("")||empty("🌱","ยังไม่มีคำขอ เป็นคนแรกที่ขอหรือชวนเพื่อนมาช่วยกัน")}</div>`;
+}
+function vMap(){
+  const open=list().filter(p=>p.status==="open"&&p.location&&Number.isFinite(Number(p.location.lat))&&Number.isFinite(Number(p.location.lng)));
+  clearTimeout(ovT);ovT=setTimeout(initHelpOverviewMap,140);
+  return `<section class="help-overview-wrap"><h2>🗺️ แผนที่คำขอความช่วยเหลือ</h2>
+    <p class="help-overview-note">ดูจุดโดยประมาณของเพื่อนที่กำลังรอความช่วยเหลือ แล้วเลือกคำขอที่อยู่ใกล้คุณได้เลย ระบบจะไม่ส่งตำแหน่งปัจจุบันของผู้ช่วยไปให้คนอื่น</p>
+    <div class="map-legend"><span>📍 จุดคำขอช่วยเหลือ</span><span>🔵 ตำแหน่งของคุณ (แสดงเฉพาะบนเครื่องนี้)</span></div>
+    <div id="helpOverviewMap" class="help-overview-map" aria-label="แผนที่คำขอความช่วยเหลือ"></div>
+    <div class="row" style="margin-top:10px"><button class="btn mint sm" onclick="locateHelperForMap()">◎ ค้นหาตำแหน่งของฉัน</button><button class="btn sun sm" onclick="refreshOverviewMap()">↻ รีเฟรชแผนที่</button>${helperPosition?`<button class="btn rose sm" onclick="forgetMyPos()">ลืมตำแหน่งของฉัน</button>`:""}</div>
+    <p id="overviewMapNote" class="help-overview-note">${helperPosition?`📌 ใช้ตำแหน่งที่จำไว้ในเครื่อง (บันทึกเมื่อ ${helperPosition.at?ago(helperPosition.at):"ก่อนหน้านี้"}) · กด ◎ เพื่ออัปเดต · `:""}มี ${open.length} คำขอที่ปักหมุดและกำลังรอผู้ช่วย</p>
+    <h3 style="margin:16px 0 6px">คำขอที่อยู่ใกล้คุณ</h3><div id="nearbyHelpList" class="nearby-list">${open.length?open.map(p=>`<div class="nearby-item"><b>${esc(p.title)}</b><br><small>📍 มีจุดปักหมุด · ${ago(p.createdAt)}</small><div style="margin-top:7px"><button class="btn sm" onclick="detail('${p.id}')">ดูรายละเอียดและแผนที่</button></div></div>`).join(""):`<p class="help-overview-note">ยังไม่มีคำขอที่ปักหมุด</p>`}</div>
+  </section>`;
+}
+function distanceKm(a,b){const rad=x=>x*Math.PI/180,R=6371,dLat=rad(b.lat-a.lat),dLng=rad(b.lng-a.lng),x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
+function initHelpOverviewMap(){
+  const el=document.getElementById('helpOverviewMap');if(!el||!window.L)return;
+  if(overviewMap){overviewMap.remove();overviewMap=null;overviewMarkers=[];}
+  overviewMap=L.map(el,{scrollWheelZoom:true}).setView(MAP_START,6);mapTileLayer().addTo(overviewMap);
+  const pins=list().filter(p=>p.status==='open'&&p.location&&Number.isFinite(Number(p.location.lat))&&Number.isFinite(Number(p.location.lng)));
+  const pts=[];
+  pins.forEach(p=>{const ll=[Number(p.location.lat),Number(p.location.lng)];pts.push(ll);const m=L.marker(ll).addTo(overviewMap).bindPopup(`<b>${esc(p.title)}</b><br>${esc(CATS[p.cat]||'คำขอช่วยเหลือ')}<br><button onclick="detail('${p.id}')" style="margin-top:6px;padding:5px 9px;border:0;border-radius:8px;background:#6b49f2;color:white">ดูคำขอ</button>`);overviewMarkers.push(m);});
+  if(helperPosition){L.circleMarker([helperPosition.lat,helperPosition.lng],{radius:9,color:'#0879c9',weight:3,fillColor:'#42b8ff',fillOpacity:.9}).addTo(overviewMap).bindPopup('ตำแหน่งของคุณ (เห็นเฉพาะบนเครื่องนี้)');pts.push([helperPosition.lat,helperPosition.lng]);}
+  if(pts.length>1)overviewMap.fitBounds(pts,{padding:[25,25],maxZoom:14});else if(pts.length===1)overviewMap.setView(pts[0],13);
+  setTimeout(()=>overviewMap&&overviewMap.invalidateSize(),100);
+  renderNearbyHelpList();
+}
+function renderNearbyHelpList(){
+  const el=document.getElementById('nearbyHelpList');if(!el)return;
+  let items=list().filter(p=>p.status==='open'&&p.location&&Number.isFinite(Number(p.location.lat))&&Number.isFinite(Number(p.location.lng)));
+  if(helperPosition)items.sort((a,b)=>distanceKm(helperPosition,a.location)-distanceKm(helperPosition,b.location));
+  el.innerHTML=items.length?items.map(p=>{const d=helperPosition?` · ห่างประมาณ ${distanceKm(helperPosition,p.location).toFixed(1)} กม.`:' · กดค้นหาตำแหน่งเพื่อเรียงตามระยะทาง';return `<div class="nearby-item"><b>${esc(p.title)}</b><br><small>📍 จุดโดยประมาณ${d} · ${ago(p.createdAt)}</small><div style="margin-top:7px"><button class="btn sm" onclick="detail('${p.id}')">ดูรายละเอียดและแผนที่</button> <button class="btn mint sm" onclick="help('${p.id}')">ฉันช่วยได้</button></div></div>`;}).join(''):`<p class="help-overview-note">ยังไม่มีคำขอที่ปักหมุดและรอผู้ช่วย</p>`;
+}
+async function locateHelperForMap(){
+  toast("กำลังค้นหาตำแหน่งของคุณ…");
+  try{
+    const p=await getPosition();setMyPos(p);initHelpOverviewMap();
+    if(overviewMap)overviewMap.setView([p.lat,p.lng],p.src==="ip"?11:13);
+    const n=document.getElementById("overviewMapNote");if(n)n.textContent=srcNote(p)+" · เก็บไว้ในเครื่องนี้เท่านั้น ไม่ส่งขึ้นฐานข้อมูล";
+    toast(srcNote(p),3000);
+  }catch(e){toast(posErrMsg(e),5000)}
+}
+function forgetMyPos(){helperPosition=null;dropSaved(POS_KEY);initHelpOverviewMap();toast("ลบตำแหน่งที่จำไว้แล้ว")}
+function refreshOverviewMap(){initHelpOverviewMap();toast('อัปเดตแผนที่แล้ว');}
+function vMine(){
+  const a=list().filter(p=>p.authorId===me.uid),b=list().filter(p=>p.helperId===me.uid);
+  return `<h2 style="margin:10px 0">คำขอของฉัน</h2><div class="grid">${a.map(card).join("")||empty("📭","ยังไม่มีคำขอ")}</div>
+  <h2 style="margin:24px 0 10px">คนที่ฉันช่วย</h2><div class="grid">${b.map(card).join("")||empty("🤲","ยังไม่ได้ช่วยใคร ลองดูหน้าแรก")}</div>`;
+}
+function vTop(){
+  const r=Object.entries(points).sort((a,b)=>b[1].score-a[1].score).slice(0,10);
+  return `<div class="panel"><h2>🏆 คนใจดีของโรงเรียน</h2>${isAdmin()&&r.length?`<div class="row" style="margin:8px 0"><button class="btn rose sm" onclick="clearAllPoints()">🗑️ ล้างแท่นความดีทั้งหมด</button></div>`:""}${r.map(([id,p],i)=>`<div class="lb"><div class="medal">${i+1}</div><b style="flex:1">${esc(p.name)}</b><span>⭐ ${fmt(p.score)}</span>${isAdmin()?`<button class="btn sun sm" onclick="reducePoints('${jq(id)}')">ลดคะแนน</button><button class="btn rose sm" onclick="delPoints('${jq(id)}')">ลบ</button>`:""}</div>`).join("")||empty("🏅","ยังไม่มีอันดับ ช่วยเพื่อนเป็นคนแรกเลย")}</div>`;
+}
+function vRewards(){
+  const sc=points[me.uid]?.score||0,hist=Object.values(redemptions).sort((a,b)=>b.at-a.at);
+  return `<div class="panel pts"><div class="ei">🎁</div><div class="pts-n">⭐ แต้มของคุณ: <b>${fmt(sc)}</b></div></div>
+  <div class="grid">${REWARDS.map(r=>{const ok=sc>=r.cost;return `<div class="card c-other"><div style="font-size:2.4rem;line-height:1.2">${esc(r.icon)}</div><h3>${esc(r.name)}</h3>
+  ${r.note?`<p style="font-size:.8rem">${esc(r.note)}</p>`:""}
+  <div class="meta"><span class="badge">⭐ ${fmt(r.cost)} แต้ม</span></div>
+  ${r.id==="pen"?`<select id="col-pen" style="margin-top:10px">${PEN_COLORS.map(c=>`<option>${esc(c)}</option>`).join("")}</select>`:""}
+  <div class="row">${ok?`<button class="btn mint sm" onclick="redeem('${r.id}')">แลก</button>`:`<button class="btn mint sm" disabled>แลก</button><span class="err" style="font-size:.85rem;align-self:center">แต้มไม่พอ</span>`}</div></div>`}).join("")}</div>
+  <div style="margin:26px 0 10px"><h2>ประวัติการแลกของฉัน</h2></div>
+  <div>${hist.map(h=>`<div class="cm">${esc(h.icon||"🎁")} ${esc(h.item)} · ${fmt(h.cost)} แต้ม · ${ago(h.at)}</div>`).join("")||empty("🎁","ยังไม่ได้แลกรางวัล")}</div>`;
+}
+
+function vFeedback(){
+  return `<div class="feedback-wrap">
+    <div class="panel">
+      <div class="feedback-head"><div class="feedback-icon">💌</div><div><h2 style="margin:0">กล่องแนะนำ Love Friend</h2><div class="feedback-note">มีไอเดีย อยากเสนอแนะ หรือพบปัญหา บอกเราได้เลย</div></div></div>
+      <div class="feedback-note">ข้อความจะถูกส่งให้ทีมผู้พัฒนาเพื่อนำไปปรับปรุงเว็บไซต์ กรุณาอย่าใส่รหัสผ่านหรือข้อมูลส่วนตัวที่สำคัญ</div>
+      <div class="feedback-form">
+        <label>ประเภทข้อความ</label>
+        <select id="fbType"><option value="suggestion">💡 เสนอไอเดีย / ฟีเจอร์ใหม่</option><option value="bug">🛠️ แจ้งปัญหา / พบข้อผิดพลาด</option><option value="general">💬 ข้อเสนอแนะทั่วไป</option></select>
+        <label>หัวข้อ</label><input id="fbTitle" maxlength="80" placeholder="สรุปสั้น ๆ ว่าต้องการแนะนำอะไร">
+        <label>รายละเอียด</label><textarea id="fbMessage" maxlength="1200" oninput="document.getElementById('fbCount').textContent=this.value.length+'/1200'" placeholder="อธิบายรายละเอียดเพิ่มเติม..."></textarea>
+        <div class="feedback-counter" id="fbCount">0/1200</div>
+        <input id="fbWebsite" class="feedback-hp" tabindex="-1" autocomplete="off" aria-hidden="true" placeholder="เว้นว่าง">
+        <div class="err" id="fbErr" role="alert"></div>
+        <button class="btn cta" id="fbSend" onclick="sendFeedback()">ส่งข้อเสนอแนะ ✨</button>
+        <div class="feedback-note">ระบบจำกัดการส่งอย่างน้อย 60 วินาทีต่อครั้ง และจำกัดจำนวนต่อวันเพื่อช่วยลดสแปม</div>
+      </div>
+    </div>
+  </div>`;
+}
+function feedbackAdminPanel(){
+  const items=Object.entries(feedbacks||{}).map(([id,f])=>({id,...f})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  return `<div class="panel" style="margin:0 0 16px"><h2>💌 กล่องข้อเสนอแนะ (${items.length})</h2>${items.length?`<div class="row" style="margin:8px 0"><button class="btn rose sm" onclick="delAllFeedback()">ลบทั้งหมด</button></div>`:""}
+    ${items.map(f=>`<div class="feedback-item"><div class="feedback-meta"><b>${esc(({suggestion:"เสนอไอเดีย",bug:"แจ้งปัญหา",general:"ทั่วไป"})[f.type]||"ข้อความ")}</b><span>${esc(f.userName||"ผู้ใช้")}</span><span>${ago(f.createdAt||Date.now())}</span></div><h3>${esc(f.title||"ไม่มีหัวข้อ")}</h3><p>${esc(f.message||"")}</p><button class="btn rose sm" onclick="delFeedback('${jq(f.id)}')">ลบ</button></div>`).join("")||empty("📭","ยังไม่มีข้อเสนอแนะ")}</div>`;
+}
+async function sendFeedback(){
+  const title=$("#fbTitle")?.value.trim()||"",message=$("#fbMessage")?.value.trim()||"",type=$("#fbType")?.value||"general";
+  const err=$("#fbErr"),btn=$("#fbSend");
+  if(!err||!btn)return;
+  err.textContent="";
+  if($("#fbWebsite")?.value){err.textContent="ไม่สามารถส่งข้อความนี้ได้";return}
+  if(title.length<3){err.textContent="กรุณากรอกหัวข้ออย่างน้อย 3 ตัวอักษร";return}
+  if(message.length<10){err.textContent="กรุณาอธิบายอย่างน้อย 10 ตัวอักษร";return}
+  if(message.length>1200||title.length>80){err.textContent="ข้อความยาวเกินกำหนด";return}
+  const now=Date.now(),coolKey="lf_feedback_last_"+uid,dayKey="lf_feedback_day_"+uid;
+  let last=0,dayState={day:"",count:0};
+  try{last=Number(localStorage.getItem(coolKey)||0);dayState=JSON.parse(localStorage.getItem(dayKey)||'{"day":"","count":0}')}catch(e){}
+  if(now-last<60000){err.textContent="ส่งได้อีกครั้งใน "+Math.ceil((60000-(now-last))/1000)+" วินาที";return}
+  const day=new Date().toISOString().slice(0,10);
+  if(dayState.day===day&&dayState.count>=5){err.textContent="วันนี้ส่งครบ 5 ครั้งแล้ว กรุณากลับมาส่งใหม่พรุ่งนี้";return}
+  btn.disabled=true;btn.textContent="กำลังส่ง...";
+  try{
+    const ref=db.ref("feedback").push();
+    const record={type,title,message,userId:uid,userName:me.name||"ผู้ใช้",createdAt:now,status:"new"};
+    await ref.set(record);
+    // ส่งเข้าอีเมลผู้พัฒนาผ่าน FormSubmit (ไม่ต้องมีเซิร์ฟเวอร์) — ครั้งแรกต้องกดยืนยันในอีเมลหนึ่งครั้ง
+    const typeTh=({suggestion:"เสนอไอเดีย / ฟีเจอร์ใหม่",bug:"แจ้งปัญหา / ข้อผิดพลาด",general:"ข้อเสนอแนะทั่วไป"})[type]||type;
+    let mailOk=false;
+    try{
+      const r=await fetch("https://formsubmit.co/ajax/natthakon4402@gmail.com",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+        body:JSON.stringify({_subject:"[Love Friend] มีข้อเสนอแนะใหม่: "+title,_template:"table",_captcha:"false",
+          "ประเภท":typeTh,"หัวข้อ":title,"ข้อความ":message,"ผู้ส่ง":me.name||"ผู้ใช้","เวลา":new Date(now).toLocaleString("th-TH")})});
+      const j=await r.json().catch(()=>({}));
+      mailOk=r.ok&&(j.success===true||j.success==="true");
+    }catch(mailErr){console.error("email send failed",mailErr)}
+    if(!mailOk)await ref.update({emailStatus:"failed"}).catch(()=>{});
+    try{localStorage.setItem(coolKey,String(now));localStorage.setItem(dayKey,JSON.stringify({day,count:(dayState.day===day?dayState.count:0)+1}))}catch(e){}
+    $("#fbTitle").value="";$("#fbMessage").value="";$("#fbCount").textContent="0/1200";
+    toast(mailOk?"ส่งข้อเสนอแนะถึงอีเมลผู้พัฒนาแล้ว ขอบคุณมาก 💗":"บันทึกข้อเสนอแนะแล้ว (ส่งอีเมลไม่สำเร็จ แอดมินยังเห็นในระบบ) 💗");
+  }catch(e){
+    console.error("feedback submission failed",e);
+    err.textContent="ส่งไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
+  }finally{btn.disabled=false;btn.textContent="ส่งข้อเสนอแนะ ✨"}
+}
+
+function repPanel(){
+  const L=Object.keys(reports).map(id=>({id,n:rcount(id),p:posts[id]})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n);
+  return `<div class="panel" style="margin-bottom:16px"><h2>🚩 รายงาน</h2><div style="margin-top:10px">${L.map(x=>`<div class="cm ${x.n>=FLAG_AT?"hot":""}">
+  <b>${x.p?esc(x.p.title):"(โพสต์ถูกลบแล้ว)"}</b>${x.p?` · โดย ${esc(x.p.authorName)}`:""} · ถูกรายงาน ${x.n} คน${x.n>=FLAG_AT?" ⚠️":""}
+  <div class="row" style="margin-top:6px">${x.p?`<button class="btn rose sm" onclick="penalize('${x.id}')">ยืนยันหักแต้ม ${PENALTY}</button>`:""}<button class="btn sun sm" onclick="dismissReport('${x.id}')">ยกเลิก</button></div></div>`).join("")||empty("✅","ยังไม่มีรายงาน")}</div></div>`;
+}
+function vAdmin(){
+  const L=list();
+  return `<div class="stats"><div class="stat"><b>${Object.keys(users).length}</b>สมาชิก</div><div class="stat"><b>${L.length}</b>คำขอ</div><div class="stat"><b>${L.filter(p=>p.status==="done").length}</b>สำเร็จ</div></div>
+  ${feedbackAdminPanel()}
+  ${repPanel()}
+  ${pointsAdminPanel()}
+  <div class="panel" style="overflow:auto"><h2>จัดการสมาชิก</h2><table><tr><th>ชื่อ</th><th>ผู้ใช้</th><th>สิทธิ์</th><th>รหัสผ่าน</th><th></th></tr>
+  ${Object.entries(users).map(([id,u])=>`<tr><td>${esc(u.name)}</td><td>${esc(u.username)}</td>
+  <td><select style="margin:0" onchange="setRole('${jq(id)}',this.value)"><option value="student" ${u.role!=="admin"?"selected":""}>นักเรียน</option><option value="admin" ${u.role==="admin"?"selected":""}>แอดมิน</option></select></td>
+  <td><button class="btn sun sm" onclick="resetPw('${jq(id)}')">🔑 ตั้งรหัสใหม่</button></td><td>${id!==me.uid?`<button class="btn rose sm" onclick="delUser('${jq(id)}')">ลบ</button>`:""}</td></tr>`).join("")}</table></div>
+  <h2 style="margin:22px 0 10px">คำขอทั้งหมด (เห็นชื่อจริงแม้ไม่ระบุชื่อ)</h2><div class="row" style="margin:0 0 12px"><button class="btn rose sm" onclick="delAllPosts()">🗑️ ลบคำขอทั้งหมด</button></div><div class="grid">${L.map(card).join("")}</div>`;
+}
+
+// ---------- actions ----------
+function newPost(){
+  pic="";
+  modal(`<h2>ขอความช่วยเหลือ</h2><label>เรื่องที่ต้องการ</label><input id="t" maxlength="80" placeholder="เช่น ขอติวเลขก่อนสอบ">
+  <label>รายละเอียด</label><textarea id="d" rows="4" maxlength="600"></textarea>
+  <label>หมวด</label><select id="c">${Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select>
+  <div class="help-map-wrap"><div class="help-map-head"><b>📍 ปักหมุดจุดที่ต้องการความช่วยเหลือ</b><span class="badge">ไม่บังคับ</span></div>
+    <div id="helpLocationMap" class="help-map" role="application" aria-label="แผนที่เลือกตำแหน่ง"></div>
+    <div class="help-map-actions"><button type="button" class="btn mint sm" onclick="locateHelpMe()">◎ ใช้ตำแหน่งปัจจุบัน</button><button type="button" class="btn sun sm" onclick="clearHelpLocation()">ล้างหมุด</button></div>
+    <div id="helpLocationText" class="help-map-note">แตะบนแผนที่เพื่อปักหมุด หรือกดใช้ตำแหน่งปัจจุบัน</div>
+    <label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;color:#31445b"><input type="checkbox" id="shareHelpLocation" style="width:auto;margin-top:4px"> ยินยอมให้ผู้ช่วยที่เข้าสู่ระบบเห็นตำแหน่งโดยประมาณของคำขอนี้ (ระบบจะปัดพิกัดเพื่อไม่เปิดเผยจุดที่อยู่จริง)</label>
+  </div>
+  <label>แนบรูป (ไม่บังคับ)</label><input type="file" accept="image/*" onchange="loadPic(this.files[0])"><img id="pv" style="max-width:100%;border-radius:12px;display:none">
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="an" style="width:auto;margin:0"> ไม่ระบุชื่อให้เพื่อนเห็น</label>
+  <div class="err" id="perr"></div><div class="row"><button class="btn" onclick="savePost()">ส่งคำขอ</button><button class="btn sun" onclick="closeM()">ยกเลิก</button></div>`);
+  selectedHelpLocation=null;
+  setTimeout(initHelpPickerMap,120);
+}
+function mapTileLayer(){
+  if(MAPTILER_KEY && !MAPTILER_KEY.includes("ใส่_MAPTILER")){
+    return L.tileLayer(`https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=${encodeURIComponent(MAPTILER_KEY)}`,{tileSize:512,zoomOffset:-1,minZoom:1,maxZoom:20,attribution:'© MapTiler © OpenStreetMap contributors'});
+  }
+  // แผนที่สำรองเพื่อให้ทดลองปักหมุดได้ก่อนใส่ MapTiler Key
+  return L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors · ใส่ MapTiler Key เพื่อใช้แผนที่ MapTiler'});
+}
+function setHelpLocation(lat,lng){
+  selectedHelpLocation={lat:Number(lat),lng:Number(lng)};saveSaved(PIN_KEY,{...selectedHelpLocation,src:"pin"});
+  if(helpPickerMarker)helpPickerMarker.setLatLng([lat,lng]);
+  else if(helpPickerMap)helpPickerMarker=L.marker([lat,lng],{draggable:true}).addTo(helpPickerMap);
+  if(helpPickerMarker)helpPickerMarker.off('dragend').on('dragend',e=>{const q=e.target.getLatLng();setHelpLocation(q.lat,q.lng)});
+  const t=document.getElementById('helpLocationText');
+  if(t)t.textContent=`ปักหมุดแล้ว · ${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)} · ลากหมุดเพื่อปรับตำแหน่งได้`;
+}
+function initHelpPickerMap(){
+  const el=document.getElementById('helpLocationMap');if(!el||!window.L)return;
+  if(helpPickerMap){helpPickerMap.remove();helpPickerMap=null;helpPickerMarker=null;}
+  helpPickerMap=L.map(el,{scrollWheelZoom:true}).setView(MAP_START,6);mapTileLayer().addTo(helpPickerMap);
+  helpPickerMap.on('click',e=>setHelpLocation(e.latlng.lat,e.latlng.lng));
+  const savedPin=loadSaved(PIN_KEY),startAt=savedPin||helperPosition;
+  if(startAt){helpPickerMap.setView([startAt.lat,startAt.lng],14);if(savedPin){setHelpLocation(savedPin.lat,savedPin.lng);const tx=document.getElementById('helpLocationText');if(tx)tx.textContent+=' · (หมุดที่จำไว้จากครั้งก่อน กด "ล้างหมุด" ถ้าไม่ต้องการ)';}}
+  setTimeout(()=>helpPickerMap&&helpPickerMap.invalidateSize(),80);
+  if(!MAPTILER_KEY||MAPTILER_KEY.includes('ใส่_MAPTILER')){const t=document.getElementById('helpLocationText');if(t)t.textContent='แตะเพื่อปักหมุดได้เลย (ตอนนี้ใช้แผนที่สำรอง) · ใส่ MapTiler API Key ในโค้ดเพื่อเปิดแผนที่ MapTiler';}
+}
+async function locateHelpMe(){
+  toast("กำลังค้นหาตำแหน่ง…");
+  try{
+    const p=await getPosition();setMyPos(p);setHelpLocation(p.lat,p.lng);
+    if(helpPickerMap)helpPickerMap.setView([p.lat,p.lng],p.src==="ip"?12:17);
+    toast(srcNote(p)+(p.src==="ip"?" · ลากหมุดไปจุดจริงได้":""),3500);
+  }catch(e){toast(posErrMsg(e),5000)}
+}
+function clearHelpLocation(){selectedHelpLocation=null;dropSaved(PIN_KEY);if(helpPickerMarker&&helpPickerMap){helpPickerMap.removeLayer(helpPickerMarker);helpPickerMarker=null;}const t=document.getElementById('helpLocationText');if(t)t.textContent='ล้างหมุดแล้ว · แตะบนแผนที่เพื่อเลือกตำแหน่งใหม่';}
+function loadPic(f){
+  if(!f)return;const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement("canvas");
+    c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+    pic=c.toDataURL("image/jpeg",.7);const v=$("#pv");v.src=pic;v.style.display="block"};im.src=r.result};
+  r.readAsDataURL(f);
+}
+async function savePost(){
+  const t=$("#t").value.trim(),d=$("#d").value.trim();
+  if(!t||!d){$("#perr").textContent="กรอกเรื่องและรายละเอียดก่อน";return}
+  const g=await lfGate([t,d]);if(!g)return;const record={title:g[0],detail:g[1],cat:$("#c").value,img:pic,anon:$("#an").checked,authorId:me.uid,authorName:me.name,status:"open",createdAt:Date.now()};
+  if(selectedHelpLocation){if(!$("#shareHelpLocation").checked){$("#perr").textContent="กรุณายืนยันการแชร์ตำแหน่งโดยประมาณก่อนส่งคำขอ หรือกดล้างหมุดหากไม่ต้องการแชร์";return;}record.location={lat:Number(selectedHelpLocation.lat.toFixed(2)),lng:Number(selectedHelpLocation.lng.toFixed(2))};}
+  await db.ref("posts").push(record);
+  closeM();toast("ส่งคำขอแล้ว");
+}
+const help=id=>db.ref("posts/"+id).update({status:"helping",helperId:me.uid,helperName:me.name}).then(()=>toast("ขอบคุณที่ใจดี! คุยกันในช่องความคิดเห็นได้เลย"));
+async function done(id){
+  const p=posts[id];
+  await db.ref("posts/"+id).update({status:"done",doneAt:Date.now()});
+  if(p.helperId)await db.ref("points/"+p.helperId).transaction(x=>({name:p.helperName,score:(x?.score||0)+10}));
+  toast("ให้แต้มน้ำใจ +10 แล้ว 💖");confetti();
+}
+const del=id=>{if(confirm("ลบคำขอนี้?"))db.ref("posts/"+id).remove().then(()=>isAdmin()?db.ref("reports/"+id).remove():0).then(()=>toast("ลบคำขอแล้ว")).catch(errT)};
+const setRole=(id,r)=>db.ref("users/"+id+"/role").set(r);
+async function delUser(id){
+  const u=users[id];if(!confirm(`ลบสมาชิก ${u?u.name:id} พร้อมคะแนนและประวัติแลกรางวัล?`))return;
+  const upd={};upd["users/"+id]=null;upd["points/"+id]=null;upd["redemptions/"+id]=null;
+  if(confirm("ลบคำขอทั้งหมดที่สมาชิกคนนี้โพสต์ด้วยไหม?\n(กด ยกเลิก = เก็บโพสต์ไว้)"))Object.entries(posts).forEach(([pid,p])=>{if(p.authorId===id)upd["posts/"+pid]=null});
+  try{await db.ref().update(upd);toast("ลบสมาชิกแล้ว")}catch(e){errT(e)}
+}
+// ===== แอดมิน: ลบ/ลดคะแนน/รีเซ็ตรหัส =====
+function delAllPosts(){
+  if(!isAdmin())return;
+  if(!confirm("ลบคำขอทั้งหมดบนบอร์ด? กู้คืนไม่ได้"))return;
+  if(!confirm("ยืนยันอีกครั้ง: ลบคำขอทั้งหมดจริงหรือไม่?"))return;
+  db.ref("posts").remove().then(()=>db.ref("reports").remove()).then(()=>toast("ลบคำขอทั้งหมดแล้ว")).catch(errT);
+}
+function delComment(pid,cid){
+  if(!isAdmin()||!confirm("ลบความคิดเห็นนี้?"))return;
+  db.ref(`posts/${pid}/comments/${cid}`).remove().then(()=>{if(posts[pid])detail(pid);toast("ลบความคิดเห็นแล้ว")}).catch(errT);
+}
+async function reducePoints(id){
+  if(!isAdmin())return;
+  const name=(users[id]&&users[id].name)||(points[id]&&points[id].name)||id,cur=Number(points[id]&&points[id].score||0);
+  const v=prompt(`ลดคะแนนของ ${name}\nคะแนนตอนนี้ ${fmt(cur)}\nใส่จำนวนที่จะลด:`,"10");
+  if(v===null)return;
+  const n=Math.floor(Number(v));
+  if(!Number.isFinite(n)||n<=0){toast("จำนวนไม่ถูกต้อง");return}
+  try{await db.ref("points/"+id).transaction(x=>x?{...x,score:Math.max(0,(x.score||0)-n)}:x);toast(`ลด ${fmt(n)} คะแนนของ ${name} แล้ว`)}catch(e){errT(e)}
+}
+function delPoints(id){
+  if(!isAdmin())return;
+  const name=(users[id]&&users[id].name)||(points[id]&&points[id].name)||id;
+  if(confirm(`ลบ ${name} ออกจากแท่นความดี (คะแนนกลับเป็น 0)?`))db.ref("points/"+id).remove().then(()=>toast("ลบออกจากแท่นความดีแล้ว")).catch(errT);
+}
+function clearAllPoints(){
+  if(!isAdmin())return;
+  if(!confirm("ล้างคะแนนทุกคนบนแท่นความดี? กู้คืนไม่ได้"))return;
+  if(!confirm("ยืนยันอีกครั้ง: ล้างแท่นความดีทั้งหมด?"))return;
+  db.ref("points").remove().then(()=>toast("ล้างแท่นความดีแล้ว")).catch(errT);
+}
+function delFeedback(id){if(isAdmin()&&confirm("ลบข้อเสนอแนะนี้?"))db.ref("feedback/"+id).remove().then(()=>toast("ลบแล้ว")).catch(errT)}
+function delAllFeedback(){if(isAdmin()&&confirm("ลบข้อเสนอแนะทั้งหมด?")&&confirm("ยืนยันอีกครั้ง?"))db.ref("feedback").remove().then(()=>toast("ลบข้อเสนอแนะทั้งหมดแล้ว")).catch(errT)}
+// ระบบเก็บรหัสผ่านเป็นค่าเข้ารหัสทางเดียว (SHA-256) จึง "ดูรหัสเดิม" ไม่ได้ — แอดมินตั้งรหัสใหม่ให้และดูรหัสใหม่ได้ครั้งเดียว
+async function resetPw(id){
+  if(!isAdmin())return;const u=users[id];if(!u)return;
+  const v=prompt(`ตั้งรหัสผ่านใหม่ให้ ${u.name}\n(เว้นว่าง = ให้ระบบสุ่มให้ · อย่างน้อย 4 ตัว)`,"");
+  if(v===null)return;
+  let pw=v.trim();
+  if(!pw){const cs="abcdefghjkmnpqrstuvwxyz23456789",a=crypto.getRandomValues(new Uint8Array(6));pw=[...a].map(x=>cs[x%cs.length]).join("")}
+  if(pw.length<4){toast("รหัสผ่านต้องมีอย่างน้อย 4 ตัว");return}
+  try{await db.ref("users/"+id+"/pass").set(await hash(pw))}catch(e){errT(e);return}
+  modal(`<h2>🔑 รหัสผ่านใหม่</h2><p style="margin:8px 0">ของ <b>${esc(u.name)}</b> (${esc(u.username)})</p><div class="cm" style="font:800 1.6rem Prompt;letter-spacing:.12em;text-align:center;user-select:all">${esc(pw)}</div><p class="help-map-note">จดหรือบอกสมาชิกตอนนี้เลย ปิดหน้านี้แล้วจะดูรหัสนี้อีกไม่ได้ (ระบบเก็บเป็นรหัสเข้ารหัส) ให้สมาชิกเข้าสู่ระบบด้วยรหัสนี้</p><div class="row"><button class="btn sun" onclick="closeM()">ปิด</button></div>`);
+}
+function pointsAdminPanel(){
+  const ids=[...new Set([...Object.keys(users),...Object.keys(points)])];
+  const rows=ids.map(id=>({id,name:(users[id]&&users[id].name)||(points[id]&&points[id].name)||id,score:Number(points[id]&&points[id].score||0),gone:!users[id]})).sort((a,b)=>b.score-a.score);
+  return `<div class="panel" style="margin:0 0 16px;overflow:auto"><h2>⭐ จัดการคะแนน / แท่นความดี</h2>
+  <div class="row" style="margin:8px 0"><button class="btn rose sm" onclick="clearAllPoints()">🗑️ ล้างแท่นความดีทั้งหมด</button></div>
+  <table><tr><th>ชื่อ</th><th>คะแนน</th><th></th></tr>${rows.map(r=>`<tr><td>${esc(r.name)}${r.gone?" <small>(ไม่มีบัญชีแล้ว)</small>":""}</td><td>${fmt(r.score)}</td><td><button class="btn sun sm" onclick="reducePoints('${jq(r.id)}')">ลดคะแนน</button> <button class="btn rose sm" onclick="delPoints('${jq(r.id)}')">ลบ</button></td></tr>`).join("")||`<tr><td colspan="3">ยังไม่มีข้อมูล</td></tr>`}</table></div>`;
+}
+async function redeem(id){
+  const r=REWARDS.find(x=>x.id===id);if(!r)return;
+  const col=id==="pen"?($("#col-pen")||{}).value:"",label=r.name+(col?` (${col})`:"");
+  if(!confirm(`แลก "${label}" ด้วย ${fmt(r.cost)} แต้ม?`))return;
+  try{
+    const res=await db.ref("points/"+me.uid).transaction(x=>{const sc=x&&x.score||0;if(sc<r.cost)return;return {...(x||{}),name:(x&&x.name)||me.name,score:sc-r.cost}});
+    if(!res.committed){toast("แต้มไม่พอ");return}
+    await db.ref("redemptions/"+me.uid).push({item:label,icon:r.icon,cost:r.cost,at:Date.now()});
+    toast("แลกรางวัลสำเร็จ 🎉");confetti();
+  }catch(e){toast("แลกไม่สำเร็จ: "+e.message)}
+}
+async function report(id){
+  if(!confirm("รายงานโพสต์นี้ว่าพฤติกรรมไม่เหมาะสม?"))return;
+  await db.ref(`reports/${id}/${me.uid}`).set(true);closeM();toast("ส่งรายงานแล้ว");
+}
+async function penalize(id){
+  const p=posts[id];if(!p)return;
+  if(!confirm(`หัก ${PENALTY} แต้มของ ${p.authorName}?`))return;
+  await db.ref("points/"+p.authorId).transaction(x=>x?{...x,score:Math.max(0,(x.score||0)-PENALTY)}:x);
+  await db.ref("reports/"+id).remove();toast(`หัก ${PENALTY} แต้มแล้ว`);
+}
+const dismissReport=id=>db.ref("reports/"+id).remove().then(()=>toast("ยกเลิกรายงานแล้ว"));
+function detail(id){
+  const p=posts[id];if(!p)return;
+  const cs=Object.entries(p.comments||{}).map(([k,v])=>({k,...v})).sort((a,b)=>a.at-b.at),canRep=p.authorId!==me.uid,did=!!(reports[id]&&reports[id][me.uid]);
+  modal(`<h2>${esc(p.title)}</h2><p style="margin:8px 0;white-space:pre-wrap">${esc(p.detail)}</p>${p.img?`<img src="${p.img}" style="width:100%;border-radius:12px" alt="">`:""}
+  ${p.location&&Number.isFinite(Number(p.location.lat))&&Number.isFinite(Number(p.location.lng))?`<h3 style="margin:14px 0 6px">📍 จุดที่ต้องการความช่วยเหลือ</h3><div id="postLocationMap" class="post-map"></div><p class="help-map-note">แสดงตำแหน่งโดยประมาณเพื่อความเป็นส่วนตัว ไม่ใช่พิกัดบ้านหรือจุดที่อยู่จริง</p>`:`<div class="help-map-note">ผู้โพสต์ไม่ได้ปักหมุดสถานที่</div>`}
+  <h3 style="margin:14px 0 6px">ความคิดเห็น</h3>${cs.map(c=>`<div class="cm" style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;min-width:0;word-break:break-word"><b>${esc(c.name)}</b>: ${esc(c.text)}</div>${isAdmin()?`<button class="btn rose sm" onclick="delComment('${jq(id)}','${jq(c.k)}')">ลบ</button>`:""}</div>`).join("")||`<div class="empty" style="padding:10px">ยังไม่มีข้อความ</div>`}
+  <input id="cmt" maxlength="300" placeholder="พิมพ์ข้อความ…"><div class="row"><button class="btn" onclick="addC('${id}')">ส่ง</button><button class="btn sun" onclick="closeM()">ปิด</button>${canRep?(did?`<span style="align-self:center;font-size:.85rem;color:var(--mute)">คุณรายงานแล้ว</span>`:`<button class="btn rose sm" onclick="report('${id}')">🚩 รายงานพฤติกรรม</button>`):""}</div>`);
+  if(p.location&&Number.isFinite(Number(p.location.lat))&&Number.isFinite(Number(p.location.lng)))setTimeout(()=>initPostLocationMap(p.location),120);
+}
+function initPostLocationMap(location){
+  const el=document.getElementById('postLocationMap');if(!el||!window.L)return;
+  if(detailMap){detailMap.remove();detailMap=null;}
+  const lat=Number(location.lat),lng=Number(location.lng);
+  detailMap=L.map(el,{scrollWheelZoom:false}).setView([lat,lng],13);mapTileLayer().addTo(detailMap);
+  L.circle([lat,lng],{radius:500,color:'#1686c9',weight:2,fillColor:'#55b8ef',fillOpacity:.18}).addTo(detailMap).bindPopup('บริเวณโดยประมาณ (รัศมีราว 500 เมตร)');
+  L.marker([lat,lng]).addTo(detailMap).bindPopup('บริเวณที่ต้องการความช่วยเหลือ').openPopup();
+  setTimeout(()=>detailMap&&detailMap.invalidateSize(),100);
+}
+async function addC(id){
+  let t=$("#cmt").value.trim();if(!t)return;{const g=await lfGate([t]);if(!g)return;t=g[0]}
+  await db.ref(`posts/${id}/comments`).push({name:me.name,uid:me.uid,text:t,at:Date.now()});
+  detail(id);
+}
+if(uid)start();else render();
+(function autoPos(){try{if(navigator.permissions&&navigator.geolocation&&window.isSecureContext&&location.protocol!=="file:")navigator.permissions.query({name:"geolocation"}).then(s=>{if(s.state==="granted")navigator.geolocation.getCurrentPosition(p=>{setMyPos({lat:p.coords.latitude,lng:p.coords.longitude,src:"gps"});if(tab==="map"&&document.getElementById("helpOverviewMap"))initHelpOverviewMap()},()=>{},{enableHighAccuracy:false,timeout:15000,maximumAge:300000})}).catch(()=>{})}catch(e){}})();
+// 3D tilt + glare + ยกการ์ด (ผสานกับ hover CSS)
+function bindTilt(){
+  if(RM)return;
+  document.querySelectorAll(".card:not(.sk),.profile-card,#aboutUsLayer .au-member").forEach(c=>{
+    c.onmousemove=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      c.style.setProperty("--gx",(x+.5)*100+"%");c.style.setProperty("--gy",(y+.5)*100+"%");
+      c.style.transform=`rotateY(${x*10}deg) rotateX(${-y*10}deg) translateY(-4px) translateZ(14px) scale(1.01)`};
+    c.onmouseleave=()=>c.style.transform="";
+  });
+}
+// ตัวเลื่อนของ tab (transform เท่านั้น)
+function placeInd(){
+  const ind=$("#ind"),on=document.querySelector("#tabs .tab.on");
+  if(!on){ind.style.opacity=0;return}
+  ind.style.opacity=1;ind.style.height=on.offsetHeight+"px";
+  const t=`translate(${on.offsetLeft}px,${on.offsetTop}px) scaleX(${on.offsetWidth/100})`;
+  if(!ind.dataset.p){ind.style.transition="none";ind.style.transform=t;void ind.offsetWidth;ind.style.transition="";ind.dataset.p=1}
+  else ind.style.transform=t;
+}
+addEventListener("resize",placeInd);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeInd);
+// เอฟเฟกต์หลัง render: stagger เข้าฉากเมื่อเปลี่ยนหน้า + scroll reveal
+function afterRender(key){
+  placeInd();if(RM)return;
+  const app=$("#app");
+  if(key!==lastKey){
+    lastKey=key;
+    app.querySelectorAll(".hero>div,.card,.panel,.stat,.lb,#app>h2").forEach((el,i)=>el.style.setProperty("--i",Math.min(i,9)));
+    app.classList.add("enter");clearTimeout(entT);entT=setTimeout(()=>app.classList.remove("enter"),1000);
+  }
+  app.querySelectorAll(".card:not(.sk)").forEach(c=>{if(c.getBoundingClientRect().top>innerHeight){c.classList.add("sr");io.observe(c)}});
+}
+// Confetti (CSS particle)
+function confetti(){
+  if(RM)return;
+  const C=["#ff8fab","#7cf5c9","#8ecbff","#ffd97d","#c9a7ff","#ffb27a"];
+  for(let i=0;i<26;i++){
+    const p=document.createElement("span"),a=Math.random()*Math.PI*2,d=70+Math.random()*130;
+    p.className="cf";p.style.left=lastP.x+"px";p.style.top=lastP.y+"px";
+    p.style.setProperty("--c",C[i%C.length]);p.style.setProperty("--dx",Math.cos(a)*d+"px");p.style.setProperty("--dy",Math.sin(a)*d-60+"px");p.style.setProperty("--rot",(Math.random()*720-360)+"deg");
+    document.body.appendChild(p);setTimeout(()=>p.remove(),1100);
+  }
+}
+// Ripple + จำตำแหน่งคลิกสำหรับ confetti
+document.addEventListener("pointerdown",e=>{
+  lastP={x:e.clientX,y:e.clientY};
+  const b=e.target.closest&&e.target.closest(".btn");if(!b||RM)return;
+  const r=b.getBoundingClientRect();
+  b.style.setProperty("--rx",e.clientX-r.left+"px");b.style.setProperty("--ry",e.clientY-r.top+"px");
+  b.classList.remove("rip");void b.offsetWidth;b.classList.add("rip");
+});
+// เมาส์: parallax orb + cursor glow + เอียงกอง hero (throttle ด้วย rAF)
+if(!RM){
+  const orbs=[...document.querySelectorAll(".orb")],glow=$("#glow");let raf=0,mx=0,my=0,cx=0,cy=0;
+  document.addEventListener("mousemove",e=>{
+    cx=e.clientX;cy=e.clientY;mx=cx/innerWidth-.5;my=cy/innerHeight-.5;
+    if(raf)return;raf=requestAnimationFrame(()=>{raf=0;
+      orbs.forEach((o,i)=>{const k=(i+1)*14;o.style.setProperty("--px",(-mx*k).toFixed(1)+"px");o.style.setProperty("--py",(-my*k).toFixed(1)+"px")});
+      glow.style.transform=`translate3d(${cx}px,${cy}px,0)`;glow.classList.add("on");
+      const st=document.querySelector(".stack");if(st){st.style.setProperty("--ry",(-18+mx*26).toFixed(1)+"deg");st.style.setProperty("--rx",(8-my*20).toFixed(1)+"deg")}});
+  },{passive:true});
+}
+
+// 3D tilt for developer showcase cards (desktop pointer only)
+document.addEventListener("pointermove",e=>{
+  const c=e.target.closest&&e.target.closest("#aboutUsLayer .au-member");
+  if(!c||e.pointerType!=="mouse"||RM)return;
+  const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+  c.style.setProperty("--devx",((x+.5)*100)+"%");c.style.setProperty("--devy",((y+.5)*100)+"%");
+  c.style.transform=`perspective(900px) rotateY(${x*9}deg) rotateX(${-y*8}deg) translateY(-5px)`;
+});
+document.addEventListener("pointerout",e=>{const c=e.target.closest&&e.target.closest("#aboutUsLayer .au-member");if(c&&!c.contains(e.relatedTarget))c.style.transform=""});
+
+</script>
+
+<!-- ===== ADD-ON: ABOUT US (แยก namespace ไม่แก้ระบบเดิม) ===== -->
+<style id="aboutUsAddonStyles">
+#aboutUsBtn{border:1px solid #e5e7eb;background:#fff;color:#303642;border-radius:999px;padding:8px 14px;font:600 13px Prompt,Sarabun,sans-serif;cursor:pointer;box-shadow:0 4px 12px #1111110c;transition:.2s}
+#aboutUsBtn:hover{transform:translateY(-2px);box-shadow:0 8px 20px #1112}
+#aboutUsLayer{position:fixed;inset:0;z-index:100000;background:#f6f7f8;color:#20242c;display:none;overflow:auto;font-family:Sarabun,system-ui,sans-serif}
+#aboutUsLayer.open{display:block;animation:auFade .28s ease}
+@keyframes auFade{from{opacity:0}to{opacity:1}}
+#aboutUsLayer *{box-sizing:border-box}
+#aboutUsLayer .au-shell{max-width:1080px;margin:auto;padding:22px 22px 70px}
+#aboutUsLayer .au-top{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5;padding:12px 0;background:#f6f7f8eF;backdrop-filter:blur(12px)}
+#aboutUsLayer .au-brand{font:800 13px Prompt,sans-serif;letter-spacing:.16em;color:#737985}
+#aboutUsLayer .au-close{border:1px solid #e2e5e9;background:#fff;border-radius:50%;width:42px;height:42px;font-size:20px;cursor:pointer;box-shadow:0 5px 14px #11110c}
+#aboutUsLayer .au-hero{text-align:center;padding:54px 12px 42px}
+#aboutUsLayer .au-kicker{display:inline-block;padding:6px 12px;border:1px solid #e3e6ea;border-radius:99px;background:#fff;color:#777e89;font:700 10px Prompt;letter-spacing:.16em}
+#aboutUsLayer h1{font:800 clamp(32px,6vw,58px)/1.12 Prompt,sans-serif;letter-spacing:-.045em;margin:18px 0 12px;color:#252a33}
+#aboutUsLayer .au-sub{max-width:620px;margin:auto;color:#747b86;font-size:15px;line-height:1.85}
+#aboutUsLayer .au-section{margin-top:36px}
+#aboutUsLayer .au-section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:16px}
+#aboutUsLayer .au-section h2{font:700 21px Prompt,sans-serif;margin:0;color:#2b3039}
+#aboutUsLayer .au-section-head small{color:#9298a2;font-size:12px}
+#aboutUsLayer .au-rail{display:flex;gap:16px;overflow-x:auto;padding:8px 4px 24px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#c9cdd3 transparent;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
+#aboutUsLayer .au-member{flex:0 0 min(78vw,285px);scroll-snap-align:start;min-height:260px;padding:22px;border-radius:24px;background:linear-gradient(145deg,#fff,#f0f1f3);border:1px solid #fff;box-shadow:8px 8px 22px #cfd2d7, -7px -7px 20px #fff;transition:transform .25s,box-shadow .25s;position:relative;overflow:hidden}
+#aboutUsLayer .au-member:active{transform:scale(.98)}
+#aboutUsLayer .au-member.au-lead{background:linear-gradient(145deg,#fff,#e9ebee);border:1px solid #d9dde2;box-shadow:10px 12px 28px #c3c7ce,-8px -8px 22px #fff;flex-basis:min(84vw,310px)}
+#aboutUsLayer .au-member.au-lead:before{content:"";position:absolute;right:-35px;top:-45px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,#dfe3e8,transparent 70%)}
+#aboutUsLayer .au-num{font:700 11px Prompt;color:#a0a5ad;letter-spacing:.12em}
+#aboutUsLayer .au-avatar{width:58px;height:58px;border-radius:19px;background:linear-gradient(145deg,#fff,#e7e9ed);box-shadow:5px 5px 12px #c9cdd3,-4px -4px 10px #fff;display:grid;place-items:center;font-size:27px;margin:20px 0 15px}
+#aboutUsLayer .au-member h3{font:700 19px Prompt;margin:0 0 5px;color:#292e37}
+#aboutUsLayer .au-role{font-size:12px;color:#858c96;min-height:38px}
+#aboutUsLayer .au-desc{font-size:13px;line-height:1.75;color:#5f6671;margin-top:14px}
+#aboutUsLayer .au-tag{display:inline-block;margin-top:14px;border-radius:99px;background:#eceef1;color:#666e79;padding:5px 10px;font-size:10px}
+#aboutUsLayer .au-ai-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#aboutUsLayer .au-ai{background:linear-gradient(145deg,#fff,#f0f1f3);border:1px solid #fff;border-radius:20px;padding:17px;box-shadow:6px 7px 17px #d0d3d8,-5px -5px 14px #fff;min-height:145px;transition:transform .25s}
+#aboutUsLayer .au-ai:hover{transform:translateY(-5px)}
+#aboutUsLayer .au-ai-icon{width:37px;height:37px;border-radius:13px;background:#f7f8f9;box-shadow:inset 2px 2px 5px #d9dce1,inset -2px -2px 5px #fff;display:grid;place-items:center;font:800 12px Prompt;color:#555d68;margin-bottom:12px}
+#aboutUsLayer .au-ai b{font:700 14px Prompt}
+#aboutUsLayer .au-ai p{font-size:12px;line-height:1.6;color:#7a818b;margin-top:5px}
+#aboutUsLayer .au-flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+#aboutUsLayer .au-step{background:#f1f2f4;border-radius:17px;padding:15px 12px;text-align:center;box-shadow:inset 3px 3px 7px #d9dce0,inset -3px -3px 7px #fff}
+#aboutUsLayer .au-step span{font:700 11px Prompt;color:#a1a6ae}
+#aboutUsLayer .au-step b{display:block;font:600 12px Prompt;margin-top:8px}
+#aboutUsLayer .au-step small{display:block;color:#858c96;font-size:11px;margin-top:5px;line-height:1.5}
+#aboutUsLayer .au-note{margin-top:34px;padding:24px;border-radius:22px;background:linear-gradient(145deg,#fff,#eff0f2);box-shadow:7px 8px 20px #d0d3d8,-6px -6px 17px #fff;text-align:center;color:#777e88;font-size:13px;line-height:1.8}
+#aboutUsLayer .au-note strong{display:block;font:700 17px Prompt;color:#303640;margin-bottom:6px}
+@media(max-width:650px){#aboutUsLayer .au-shell{padding:12px 16px 48px}#aboutUsLayer .au-hero{padding:38px 5px 28px}#aboutUsLayer .au-ai-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#aboutUsLayer .au-flow{grid-template-columns:1fr 1fr}#aboutUsLayer .au-flow .au-step:last-child{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){#aboutUsLayer *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* AI logo add-on: isolated to About Us cards */
+#aboutUsLayer .au-ai-icon.au-logo{
+  width:62px;height:62px;padding:5px;overflow:hidden;border-radius:17px;
+  display:grid;place-items:center;background:linear-gradient(145deg,#fff,#eceef1);
+  box-shadow:5px 6px 13px #cfd2d7,-4px -4px 11px #fff;
+  animation:auLogoFloat 4.2s ease-in-out infinite;
+  will-change:transform;
+}
+#aboutUsLayer .au-ai:nth-child(2) .au-logo{animation-delay:-.7s}
+#aboutUsLayer .au-ai:nth-child(3) .au-logo{animation-delay:-1.4s}
+#aboutUsLayer .au-ai:nth-child(4) .au-logo{animation-delay:-2.1s}
+#aboutUsLayer .au-ai:nth-child(5) .au-logo{animation-delay:-2.8s}
+#aboutUsLayer .au-ai:nth-child(6) .au-logo{animation-delay:-3.5s}
+#aboutUsLayer .au-ai-icon.au-logo img{
+  display:block;width:100%;height:100%;object-fit:contain;border-radius:11px;
+}
+#aboutUsLayer .au-logo-claude img{object-fit:cover}
+#aboutUsLayer .au-logo-grok img{background:#090909}
+#aboutUsLayer .au-logo-perplexity img{background:#111}
+#aboutUsLayer .au-ai{transition:transform .28s ease,box-shadow .28s ease}
+#aboutUsLayer .au-ai:hover{transform:translateY(-4px);box-shadow:9px 11px 22px #c8cbd1,-6px -6px 16px #fff}
+@keyframes auLogoFloat{
+  0%,100%{transform:translateY(0) rotate(-1deg)}
+  50%{transform:translateY(-5px) rotate(1deg)}
+}
+@media(max-width:650px){
+  #aboutUsLayer .au-ai-icon.au-logo{width:56px;height:56px}
+}
+@media(prefers-reduced-motion:reduce){
+  #aboutUsLayer .au-ai-icon.au-logo{animation:none!important}
+}
+
+</style>
+<style id="aboutUsButtonUpgradeStyles">
+
+/* Developer button visual upgrade — isolated add-on */
+#aboutUsBtn{
+  position:relative;isolation:isolate;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:46px;padding:11px 23px;margin:5px 8px;
+  border:1px solid rgba(255,255,255,.92);border-radius:16px;
+  color:#fff;background:linear-gradient(135deg,#242832 0%,#555d6b 52%,#252a34 100%);
+  font:700 15px Prompt,Sarabun,sans-serif;letter-spacing:.15px;
+  box-shadow:0 7px 0 #171b23,0 11px 22px rgba(26,31,42,.22),inset 0 1px 0 #ffffff65;
+  cursor:pointer;transition:transform .22s ease,box-shadow .22s ease,filter .22s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+#aboutUsBtn::before{
+  content:"✦";display:inline-grid;place-items:center;width:23px;height:23px;
+  border-radius:8px;color:#303744;background:linear-gradient(145deg,#fff,#dfe3e9);
+  font-size:15px;box-shadow:inset 1px 1px 2px #fff,0 2px 5px #0003;
+}
+#aboutUsBtn::after{
+  content:"";position:absolute;inset:-4px;border-radius:19px;
+  border:1px solid rgba(105,116,135,.28);z-index:-1;
+  animation:auBtnPulse 3s ease-in-out infinite;
+}
+#aboutUsBtn:hover{
+  transform:translateY(-3px);
+  filter:brightness(1.12);
+  box-shadow:0 9px 0 #171b23,0 16px 27px rgba(26,31,42,.28),inset 0 1px 0 #ffffff75;
+}
+#aboutUsBtn:active{
+  transform:translateY(3px);
+  box-shadow:0 3px 0 #171b23,0 6px 12px rgba(26,31,42,.2),inset 0 1px 0 #ffffff55;
+}
+#aboutUsBtn:focus-visible{outline:3px solid #9ca9bd;outline-offset:5px}
+@keyframes auBtnPulse{
+  0%,100%{opacity:.35;transform:scale(1)}
+  50%{opacity:.8;transform:scale(1.035)}
+}
+@media(max-width:600px){
+  #aboutUsBtn{min-height:44px;padding:10px 17px;margin:5px 4px;font-size:14px;border-radius:14px;gap:8px}
+  #aboutUsBtn::before{width:21px;height:21px}
+}
+@media(prefers-reduced-motion:reduce){
+  #aboutUsBtn,#aboutUsBtn::after{animation:none!important;transition:none!important}
+}
+
+</style>
+<script id="aboutUsAddon">
+(function(){
+  if(document.getElementById('aboutUsLayer')) return;
+  const header=document.querySelector('body > header');
+  if(!header) return;
+  const btn=document.createElement('button');
+  btn.id='aboutUsBtn';btn.type='button';btn.textContent='ทีมผู้พัฒนา';
+  btn.setAttribute('aria-label','เปิดหน้าเกี่ยวกับทีมผู้พัฒนา');
+  const who=document.getElementById('who');
+  header.insertBefore(btn,who||null);
+
+  const layer=document.createElement('section');
+  layer.id='aboutUsLayer';layer.setAttribute('aria-label','About Us ทีมผู้พัฒนา');
+  layer.innerHTML=`
+    <div class="au-shell">
+      <div class="au-top"><div class="au-brand">ABOUT THE CREATORS</div><button class="au-close" type="button" aria-label="ปิด">×</button></div>
+      <header class="au-hero" style="position:static;display:block;padding-left:12px;padding-right:12px;background:transparent;box-shadow:none">
+        <span class="au-kicker">OUR TEAM · OUR PROCESS</span>
+        <h1>Behind the Creation.</h1>
+        <p class="au-sub">เบื้องหลังเว็บไซต์นี้ คือการร่วมมือของทีมผู้พัฒนา การจัดการเนื้อหา การออกแบบ และการประยุกต์ใช้เทคโนโลยี AI เพื่อสร้างประสบการณ์ที่ใช้งานได้จริง</p>
+      </header>
+      <section class="au-section">
+        <div class="au-section-head"><h2>ทีมผู้พัฒนา</h2><small>ปัดหรือเลื่อนการ์ดเพื่อดูสมาชิก →</small></div>
+        <div class="au-rail" aria-label="การ์ดสมาชิก เลื่อนแนวนอนได้">
+          <article class="au-member au-lead"><span class="au-num">01 / CORE DEVELOPER</span><div class="au-avatar">⚙️</div><h3>ด.ช.ณฐกร อุ่นตา</h3><div class="au-role">เลขที่ 4 · System & AI Integration</div><p class="au-desc">รับผิดชอบการควบคุมระบบรวบรวมข้อมูล แก้ไขปัญหา วางแนวทางการทำงาน และประยุกต์ใช้เครื่องมือ AI ในกระบวนการพัฒนาเว็บไซต์</p><span class="au-tag">System · Problem Solving · AI</span></article>
+          <article class="au-member"><span class="au-num">02 / CONTENT LEAD</span><div class="au-avatar">🗂️</div><h3>ด.ญ.พรธิดา บุญทศ</h3><div class="au-role">เลขที่ 23 · Content Management</div><p class="au-desc">บริหารจัดการเนื้อหาและควบคุมภาพรวมของเว็บไซต์ เพื่อให้ข้อมูลมีความเป็นระเบียบและสอดคล้องกับแนวคิดของโครงการ</p><span class="au-tag">Content · Coordination</span></article>
+          <article class="au-member"><span class="au-num">03 / DESIGN</span><div class="au-avatar">✦</div><h3>ด.ญ.วรัญรัตน์ นิยมสุข</h3><div class="au-role">เลขที่ 24 · UI Design & 3D Animation</div><p class="au-desc">ออกแบบหน้าตาเว็บไซต์ด้วย CSS และพัฒนาแอนิเมชัน 3D เพื่อเพิ่มมิติ ความน่าสนใจ และประสบการณ์ในการใช้งาน</p><span class="au-tag">CSS · UI · 3D Motion</span></article>
+          <article class="au-member"><span class="au-num">04 / LANGUAGE</span><div class="au-avatar">文</div><h3>ด.ช.รัชชานนท์ ทัดศรี</h3><div class="au-role">เลขที่ 11 · English Content</div><p class="au-desc">รับผิดชอบด้านเนื้อหาภาษาอังกฤษและตรวจสอบความถูกต้องของข้อมูล เพื่อให้เนื้อหามีความชัดเจนและเหมาะสม</p><span class="au-tag">English · Quality Check</span></article>
+          <article class="au-member"><span class="au-num">05 / RESEARCH</span><div class="au-avatar">🎤</div><h3>ด.ญ.กัลยรัตน์ สุตคาร</h3><div class="au-role">เลขที่ 14 · User Interview & Pain Point Analysis</div><p class="au-desc">ทำหน้าที่ดำเนินการสัมภาษณ์เพื่อวิเคราะห์ปัญหาและระบุ Pain point สำหรับนำมาเป็นข้อมูลในการพัฒนาเว็บไซต์นี้</p><span class="au-tag">Interview · Pain Point · Research</span></article>
+        </div>
+      </section>
+      <section class="au-section">
+        <div class="au-section-head"><h2>AI Tools & Collaboration</h2><small>เครื่องมือสนับสนุนการพัฒนา</small></div>
+        <div class="au-ai-grid">
+          <article class="au-ai"><div class="au-ai-icon au-logo au-logo-twan"><img src="data:image/webp;base64,UklGRpYjAABXRUJQVlA4IIojAABwcgCdASrAAMAAPj0YikMiIaEXesZIIAPEtgBpNvw/QOty454L7Uvc7qP9O/un6b/sn7kfCj9Wu7XlL6gPea80/UP+D/dfyj+Cn+j/wnug/On/B/t3wB/p5/uP7J/iPZ5/Xj30ftJ6iP59/h//J/pfeH/qH/d/ufuY/u/+E/ZD4Af65/lP/p63XsGft37An7Qf+r1zf3B+DH+z/7H9tv+78jf7D/+z2AP/17WH8A//ef9/mvD3x/e2fanmadY+ZH8q+9n6v/C/uV7S+BfyX/0PUO/Hv5r/kP6/+4H975Hq2PoKe3n1H/X/4X8mfjU+l/2vpD9lPYB/LLyyfCg9F9gL+Yf3H/z/5b2DP+//P+ff6L/9n+Y+Az+
